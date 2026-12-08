@@ -1,6 +1,9 @@
+import { pageMetadata } from "@/lib/seo";
 import SectionHeading from "@/components/SectionHeading";
 import ResortListClient from "./ResortListClient";
 import { createPublicClient as createClient } from "@/lib/supabase/public";
+
+export const generateMetadata = () => pageMetadata("hotels-and-resorts");
 
 export default async function HotelsPage() {
   const supabase = await createClient();

@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/seo";
 import { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
@@ -6,10 +7,7 @@ import SectionHeading from "@/components/SectionHeading";
 import ScrollReveal from "@/components/ScrollReveal";
 import { stripHtml } from "@/lib/content";
 
-export const metadata: Metadata = {
-  title: "Vizag Travel Guides",
-  description: "Helpful guides for your Visakhapatnam trip: places to visit, beaches, local food, best time to visit and travel tips.",
-};
+export const generateMetadata = () => pageMetadata("travel-guides");
 
 export default async function TravelGuidesIndexPage() {
   const supabase = await createClient();

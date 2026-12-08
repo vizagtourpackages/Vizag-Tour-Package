@@ -1,8 +1,16 @@
 'use client'
-import { compressImage } from '@/lib/compressImage'
 
-import React, { useRef, useState, useEffect } from 'react'
-import { Bold, Italic, Underline, Link as LinkIcon, Heading2, Heading3, List, ListOrdered, Image as ImageIcon, LayoutGrid, X, Loader2, MousePointerClick } from 'lucide-react'
+import React, { useState } from 'react'
+import { useEditor, EditorContent, useEditorState } from '@tiptap/react'
+import StarterKit from '@tiptap/starter-kit'
+import Image from '@tiptap/extension-image'
+import Placeholder from '@tiptap/extension-placeholder'
+import { Extension, Node, mergeAttributes } from '@tiptap/core'
+import {
+  Bold, Italic, Underline as UnderlineIcon, Link as LinkIcon, Heading2, Heading3, List, ListOrdered, Quote,
+  Undo2, Redo2, Image as ImageIcon, LayoutGrid, X, Loader2, MousePointerClick,
+} from 'lucide-react'
+import { compressImage } from '@/lib/compressImage'
 
 interface RichTextEditorProps {
   value: string
@@ -10,234 +18,197 @@ interface RichTextEditorProps {
   placeholder?: string
 }
 
+const BUTTON_CLASS =
+  'inline-block bg-teal text-white font-bold py-3 px-8 rounded-full shadow-md hover:bg-teal-dark hover:shadow-lg transition-all my-4 text-center no-underline cursor-pointer'
+
+// keep class and style on the nodes that carry layout, so content written with the old editor loads unchanged
+const KeepLayoutAttributes = Extension.create({
+  name: 'keepLayoutAttributes',
+  addGlobalAttributes() {
+    return [
+      {
+        types: ['image', 'link', 'imageRow', 'imageCell'],
+        attributes: {
+          class: { default: null, parseHTML: (el: HTMLElement) => el.getAttribute('class'), renderHTML: (a: any) => (a.class ? { class: a.class } : {}) },
+          style: { default: null, parseHTML: (el: HTMLElement) => el.getAttribute('style'), renderHTML: (a: any) => (a.style ? { style: a.style } : {}) },
+        },
+      },
+    ]
+  },
+})
+
+/** A row of square photos (2, 3 or 4 per row). */
+const ImageRow = Node.create({
+  name: 'imageRow',
+  group: 'block',
+  content: 'imageCell+',
+  isolating: true,
+  parseHTML: () => [{ tag: 'div', priority: 60, getAttrs: (el) => ((el as HTMLElement).classList.contains('grid') ? null : false) }],
+  renderHTML: ({ HTMLAttributes }) => ['div', mergeAttributes(HTMLAttributes), 0],
+})
+const ImageCell = Node.create({
+  name: 'imageCell',
+  content: 'image',
+  isolating: true,
+  parseHTML: () => [{ tag: 'div', priority: 60, getAttrs: (el) => ((el as HTMLElement).querySelector('img') && !(el as HTMLElement).classList.contains('grid') ? null : false) }],
+  renderHTML: ({ HTMLAttributes }) => ['div', mergeAttributes(HTMLAttributes), 0],
+})
+
 export default function RichTextEditor({ value, onChange, placeholder }: RichTextEditorProps) {
-  const editorRef = useRef<HTMLDivElement>(null)
   const [showImageRowModal, setShowImageRowModal] = useState(false)
   const [uploading, setUploading] = useState(false)
 
-  const savedRangeRef = useRef<Range | null>(null)
+  const editor = useEditor({
+    immediatelyRender: false, // the page is server-rendered first
+    extensions: [
+      StarterKit.configure({ heading: { levels: [2, 3] }, link: { openOnClick: false, autolink: true, HTMLAttributes: { rel: 'noopener', target: null } } }),
+      Image,
+      ImageRow,
+      ImageCell,
+      KeepLayoutAttributes,
+      Placeholder.configure({ placeholder: placeholder || 'Start writing…' }),
+    ],
+    content: value || '',
+    editorProps: {
+      attributes: {
+        class: 'rich-content min-h-[300px] max-h-[800px] overflow-y-auto p-4 focus:outline-none',
+        'aria-label': 'Content editor',
+      },
+    },
+    onUpdate: ({ editor }) => onChange(editor.isEmpty ? '' : editor.getHTML()),
+  })
 
-  // Initialize content only once
-  useEffect(() => {
-    if (editorRef.current && editorRef.current.innerHTML !== value) {
-      editorRef.current.innerHTML = value || ''
-    }
-  }, []) // Empty dependency array means this only runs once on mount
+  const active = useEditorState({
+    editor,
+    selector: ({ editor }) => ({
+      bold: !!editor?.isActive('bold'), italic: !!editor?.isActive('italic'), underline: !!editor?.isActive('underline'),
+      link: !!editor?.isActive('link'), h2: !!editor?.isActive('heading', { level: 2 }), h3: !!editor?.isActive('heading', { level: 3 }),
+      ul: !!editor?.isActive('bulletList'), ol: !!editor?.isActive('orderedList'), quote: !!editor?.isActive('blockquote'),
+      canUndo: !!editor?.can().undo(), canRedo: !!editor?.can().redo(),
+    }),
+  })
 
-  const handleInput = () => {
-    if (editorRef.current) {
-      onChange(editorRef.current.innerHTML)
-    }
-  }
-
-  const saveSelection = () => {
-    // Insert a hidden marker right where the cursor is blinking
-    document.execCommand('insertHTML', false, '<span id="rich-text-cursor-marker"></span>')
-  }
-
-  const restoreSelection = () => {
-    editorRef.current?.focus()
-    const marker = document.getElementById('rich-text-cursor-marker')
-    if (marker) {
-      const selection = window.getSelection()
-      if (selection) {
-        const range = document.createRange()
-        // Select the marker itself so the next insertHTML overwrites it cleanly
-        range.selectNode(marker)
-        selection.removeAllRanges()
-        selection.addRange(range)
-      }
-    }
-  }
-
-  const cleanupMarker = () => {
-    const marker = document.getElementById('rich-text-cursor-marker')
-    if (marker) {
-      marker.remove()
-      handleInput()
-    }
-  }
-
-  const execCommand = (command: string, value: string | undefined = undefined) => {
-    restoreSelection()
-    document.execCommand(command, false, value)
-    handleInput()
-    editorRef.current?.focus()
-  }
-
-  const handleLink = () => {
-    saveSelection()
-    const url = prompt('Enter link URL:')
-    if (url) {
-      restoreSelection()
-      document.execCommand('createLink', false, url)
-      handleInput()
-    } else {
-      cleanupMarker()
-    }
-  }
-
-  const handleAddButton = () => {
-    saveSelection()
-    const text = prompt('Enter button text (e.g., Book Now):')
-    if (!text) {
-      cleanupMarker()
-      return
-    }
-    const url = prompt('Enter button link URL:')
-    if (!url) {
-      cleanupMarker()
-      return
-    }
-    restoreSelection()
-    const btnHtml = `&nbsp;<a href="${url}" class="inline-block bg-teal text-white font-bold py-3 px-8 rounded-full shadow-md hover:bg-teal-dark hover:shadow-lg transition-all my-4 text-center no-underline cursor-pointer">${text}</a>&nbsp;`
-    document.execCommand('insertHTML', false, btnHtml)
-    handleInput()
-  }
+  const a: Partial<NonNullable<typeof active>> = active ?? {}
 
   const uploadFile = async (original: File): Promise<string> => {
     const file = await compressImage(original)
     const fileExt = file.name.split('.').pop()
     const fileName = `${Math.random().toString(36).substring(2, 15)}.${fileExt}`
-    const filePath = `blog/${fileName}`
-
     const res = await fetch('/api/upload', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ filename: filePath, contentType: file.type }),
+      body: JSON.stringify({ filename: `blog/${fileName}`, contentType: file.type }),
     })
-
     if (!res.ok) throw new Error('Failed to get upload URL')
     const { uploadUrl, fileUrl } = await res.json()
-
-    const uploadRes = await fetch(uploadUrl, {
-      method: 'PUT',
-      body: file,
-      headers: { 'Content-Type': file.type },
-    })
-
+    const uploadRes = await fetch(uploadUrl, { method: 'PUT', body: file, headers: { 'Content-Type': file.type } })
     if (!uploadRes.ok) throw new Error('Failed to upload image')
     return fileUrl
   }
 
+  if (!editor) return <div className="min-h-[360px] rounded-xl border bg-gray-50" aria-busy="true" />
+
+  const handleLink = () => {
+    const previous = editor.getAttributes('link').href as string | undefined
+    const url = window.prompt('Link URL (leave empty to remove the link):', previous || 'https://')
+    if (url === null) return
+    if (url.trim() === '' || url.trim() === 'https://') editor.chain().focus().extendMarkRange('link').unsetLink().run()
+    else editor.chain().focus().extendMarkRange('link').setLink({ href: url.trim() }).run()
+  }
+
+  const handleAddButton = () => {
+    const text = window.prompt('Button text (e.g. Book Now):')
+    if (!text) return
+    const url = window.prompt('Button link URL:')
+    if (!url) return
+    editor.chain().focus().insertContent({ type: 'text', text, marks: [{ type: 'link', attrs: { href: url.trim(), class: BUTTON_CLASS } }] }).insertContent(' ').run()
+  }
+
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (!e.target.files || e.target.files.length === 0) {
-      cleanupMarker()
-      return
-    }
+    const file = e.target.files?.[0]
+    if (!file) return
     try {
       setUploading(true)
-      const url = await uploadFile(e.target.files[0])
-      restoreSelection()
-      const imgHtml = `<img src="${url}" alt="Uploaded image" class="rounded-xl my-4 max-w-full h-auto" />`
-      document.execCommand('insertHTML', false, imgHtml)
-      handleInput()
+      const url = await uploadFile(file)
+      editor.chain().focus().setImage({ src: url, alt: 'Uploaded image', class: 'rounded-xl my-4 max-w-full h-auto' } as any).run()
     } catch (err: any) {
       alert(err.message)
-      cleanupMarker()
     } finally {
       setUploading(false)
-      if (e.target) e.target.value = ''
+      e.target.value = ''
     }
   }
 
+  const insertRow = (urls: string[], columns: number) => {
+    const gridCols = columns === 2 ? 'grid-cols-2' : columns === 3 ? 'grid-cols-3' : 'grid-cols-2 md:grid-cols-4'
+    editor.chain().focus().insertContent({
+      type: 'imageRow',
+      attrs: { class: `grid ${gridCols} gap-4 my-6` },
+      content: urls.map((src) => ({
+        type: 'imageCell',
+        attrs: { class: 'aspect-square relative overflow-hidden rounded-xl bg-gray-100', style: 'aspect-ratio: 1/1; position: relative;' },
+        content: [{ type: 'image', attrs: { src, alt: 'Grid image', style: 'position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; margin: 0;' } }],
+      })),
+    }).run()
+    setShowImageRowModal(false)
+  }
+
+  const run = (fn: () => void) => () => { fn() }
+
   return (
     <div className="border rounded-xl bg-white overflow-hidden flex flex-col">
-      {/* Toolbar */}
-      <div className="bg-gray-50 border-b p-2 flex flex-wrap items-center gap-1">
-        <ToolbarButton icon={<Bold size={16} />} onClick={() => execCommand('bold')} tooltip="Bold" />
-        <ToolbarButton icon={<Italic size={16} />} onClick={() => execCommand('italic')} tooltip="Italic" />
-        <ToolbarButton icon={<Underline size={16} />} onClick={() => execCommand('underline')} tooltip="Underline" />
-        <div className="w-px h-6 bg-gray-300 mx-1" />
-        <ToolbarButton icon={<LinkIcon size={16} />} onClick={handleLink} tooltip="Link" />
-        <div className="w-px h-6 bg-gray-300 mx-1" />
-        <ToolbarButton icon={<Heading2 size={16} />} onClick={() => execCommand('formatBlock', 'H2')} tooltip="Heading 2" />
-        <ToolbarButton icon={<Heading3 size={16} />} onClick={() => execCommand('formatBlock', 'H3')} tooltip="Heading 3" />
-        <div className="w-px h-6 bg-gray-300 mx-1" />
-        <ToolbarButton icon={<List size={16} />} onClick={() => execCommand('insertUnorderedList')} tooltip="Bullet List" />
-        <ToolbarButton icon={<ListOrdered size={16} />} onClick={() => execCommand('insertOrderedList')} tooltip="Numbered List" />
-        <div className="w-px h-6 bg-gray-300 mx-1" />
-        
-        {/* Single Image Upload */}
-        <label 
-          onMouseDown={(e) => e.preventDefault()}
-          className="p-2 hover:bg-gray-200 rounded cursor-pointer transition-colors relative group" 
-          title="Insert Image" 
-          onClick={saveSelection}
-        >
-          {uploading ? <Loader2 size={16} className="animate-spin text-teal" /> : <ImageIcon size={16} />}
-          <input type="file" className="hidden" accept="image/*" onChange={handleImageUpload} disabled={uploading} />
+      <div role="toolbar" aria-label="Formatting" className="bg-gray-50 border-b p-2 flex flex-wrap items-center gap-1">
+        <ToolbarButton icon={<Bold size={16} />} on={a.bold} onClick={run(() => editor.chain().focus().toggleBold().run())} tooltip="Bold" />
+        <ToolbarButton icon={<Italic size={16} />} on={a.italic} onClick={run(() => editor.chain().focus().toggleItalic().run())} tooltip="Italic" />
+        <ToolbarButton icon={<UnderlineIcon size={16} />} on={a.underline} onClick={run(() => editor.chain().focus().toggleUnderline().run())} tooltip="Underline" />
+        <Divider />
+        <ToolbarButton icon={<LinkIcon size={16} />} on={a.link} onClick={handleLink} tooltip="Link" />
+        <Divider />
+        <ToolbarButton icon={<Heading2 size={16} />} on={a.h2} onClick={run(() => editor.chain().focus().toggleHeading({ level: 2 }).run())} tooltip="Heading 2" />
+        <ToolbarButton icon={<Heading3 size={16} />} on={a.h3} onClick={run(() => editor.chain().focus().toggleHeading({ level: 3 }).run())} tooltip="Heading 3" />
+        <Divider />
+        <ToolbarButton icon={<List size={16} />} on={a.ul} onClick={run(() => editor.chain().focus().toggleBulletList().run())} tooltip="Bullet list" />
+        <ToolbarButton icon={<ListOrdered size={16} />} on={a.ol} onClick={run(() => editor.chain().focus().toggleOrderedList().run())} tooltip="Numbered list" />
+        <ToolbarButton icon={<Quote size={16} />} on={a.quote} onClick={run(() => editor.chain().focus().toggleBlockquote().run())} tooltip="Quote" />
+        <Divider />
+        <label className="p-2 hover:bg-gray-200 rounded cursor-pointer transition-colors focus-within:ring-2 focus-within:ring-teal" title="Insert image">
+          {uploading ? <Loader2 size={16} className="animate-spin text-teal" aria-hidden /> : <ImageIcon size={16} aria-hidden />}
+          <span className="sr-only">Insert image</span>
+          <input type="file" className="sr-only" accept="image/*" onChange={handleImageUpload} disabled={uploading} />
         </label>
-
-        {/* Image Row Button */}
-        <button 
-          type="button"
-          onMouseDown={(e) => e.preventDefault()}
-          onClick={() => {
-            saveSelection()
-            setShowImageRowModal(true)
-          }}
-          className="p-2 hover:bg-gray-200 rounded cursor-pointer transition-colors flex items-center gap-1.5 text-sm font-medium text-gray-700"
-          title="Insert Image Row"
-        >
-          <LayoutGrid size={16} /> Image Row
+        <button type="button" onClick={() => setShowImageRowModal(true)} className="p-2 hover:bg-gray-200 rounded transition-colors flex items-center gap-1.5 text-sm font-medium text-gray-700" title="Insert image row">
+          <LayoutGrid size={16} aria-hidden /> Image Row
         </button>
-
-        <div className="w-px h-6 bg-gray-300 mx-1" />
-
-        {/* Add CTA Button */}
-        <button 
-          type="button"
-          onMouseDown={(e) => e.preventDefault()}
-          onClick={handleAddButton}
-          className="p-2 hover:bg-gray-200 rounded cursor-pointer transition-colors flex items-center gap-1.5 text-sm font-medium text-gray-700"
-          title="Insert Call to Action Button"
-        >
-          <MousePointerClick size={16} /> Add Button
+        <Divider />
+        <button type="button" onClick={handleAddButton} className="p-2 hover:bg-gray-200 rounded transition-colors flex items-center gap-1.5 text-sm font-medium text-gray-700" title="Insert call to action button">
+          <MousePointerClick size={16} aria-hidden /> Add Button
         </button>
+        <span className="ml-auto flex gap-1">
+          <ToolbarButton icon={<Undo2 size={16} />} disabled={!a.canUndo} onClick={run(() => editor.chain().focus().undo().run())} tooltip="Undo" />
+          <ToolbarButton icon={<Redo2 size={16} />} disabled={!a.canRedo} onClick={run(() => editor.chain().focus().redo().run())} tooltip="Redo" />
+        </span>
       </div>
 
-      {/* Editor Area */}
-      <div
-        ref={editorRef}
-        className="p-4 min-h-[300px] max-h-[800px] overflow-y-auto resize-y prose prose-charcoal max-w-none focus:outline-none"
-        contentEditable
-        onInput={handleInput}
-        onBlur={() => {
-          handleInput()
-          saveSelection()
-        }}
-        suppressContentEditableWarning
-        data-placeholder={placeholder}
-      />
+      <EditorContent editor={editor} />
 
-      {/* Image Row Modal */}
-      {showImageRowModal && (
-        <ImageRowModal 
-          onClose={() => {
-            cleanupMarker()
-            setShowImageRowModal(false)
-          }}
-          onInsert={(html) => {
-            restoreSelection()
-            document.execCommand('insertHTML', false, html)
-            handleInput()
-            setShowImageRowModal(false)
-          }}
-          uploadFile={uploadFile}
-        />
-      )}
+      {showImageRowModal && <ImageRowModal onClose={() => setShowImageRowModal(false)} onInsert={insertRow} uploadFile={uploadFile} />}
     </div>
   )
 }
 
-function ToolbarButton({ icon, onClick, tooltip }: { icon: React.ReactNode, onClick: () => void, tooltip: string }) {
+function Divider() {
+  return <div className="w-px h-6 bg-gray-300 mx-1" aria-hidden />
+}
+
+function ToolbarButton({ icon, onClick, tooltip, on, disabled }: { icon: React.ReactNode; onClick: () => void; tooltip: string; on?: boolean; disabled?: boolean }) {
   return (
     <button
       type="button"
-      onMouseDown={(e) => e.preventDefault()}
       onClick={onClick}
-      className="p-2 hover:bg-gray-200 rounded transition-colors text-gray-700"
+      disabled={disabled}
+      aria-label={tooltip}
+      aria-pressed={on === undefined ? undefined : on}
+      className={`p-2 rounded transition-colors text-gray-700 hover:bg-gray-200 disabled:opacity-35 ${on ? 'bg-gray-200 text-teal' : ''}`}
       title={tooltip}
     >
       {icon}
@@ -245,7 +216,7 @@ function ToolbarButton({ icon, onClick, tooltip }: { icon: React.ReactNode, onCl
   )
 }
 
-function ImageRowModal({ onClose, onInsert, uploadFile }: { onClose: () => void, onInsert: (html: string) => void, uploadFile: (file: File) => Promise<string> }) {
+function ImageRowModal({ onClose, onInsert, uploadFile }: { onClose: () => void, onInsert: (urls: string[], columns: number) => void, uploadFile: (file: File) => Promise<string> }) {
   const [columns, setColumns] = useState(2)
   const [images, setImages] = useState<string[]>([])
   const [uploading, setUploading] = useState(false)
@@ -269,17 +240,7 @@ function ImageRowModal({ onClose, onInsert, uploadFile }: { onClose: () => void,
 
   const handleInsert = () => {
     if (images.length === 0) return
-    const gridCols = columns === 2 ? 'grid-cols-2' : columns === 3 ? 'grid-cols-3' : 'grid-cols-2 md:grid-cols-4'
-    const html = `
-      <div class="grid ${gridCols} gap-4 my-6">
-        ${images.map(url => `
-          <div class="aspect-square relative overflow-hidden rounded-xl bg-gray-100" style="aspect-ratio: 1/1; position: relative;">
-            <img src="${url}" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; margin: 0;" alt="Grid image" />
-          </div>
-        `).join('')}
-      </div>
-    `
-    onInsert(html)
+    onInsert(images, columns)
   }
 
   return (

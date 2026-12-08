@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { Plus, Edit2, Check, X, ArrowUp, ArrowDown, Star, ImagePlay } from 'lucide-react'
 import { deleteTourPackage, togglePublish, moveTourPackage, toggleFeatured, setHeroPackage } from './actions'
 import DeleteButton from '@/components/admin/DeleteButton'
+import PackageSorter from '@/components/admin/PackageSorter'
 import { sortByDisplayOrder } from '@/lib/content'
 
 export default async function TourPackagesPage() {
@@ -30,6 +31,10 @@ export default async function TourPackagesPage() {
           Add New
         </Link>
       </div>
+
+      {packages && packages.length > 1 && (
+        <PackageSorter items={packages.map(p => ({ id: p.id, title: p.title, duration: p.duration }))} />
+      )}
 
       <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
         <table className="w-full text-left border-collapse">

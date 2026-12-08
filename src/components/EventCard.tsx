@@ -27,9 +27,6 @@ export default function EventCard({ event }: EventCardProps) {
           <PlaceholderImage gradient={event.imageGradient} alt={event.title} className="absolute inset-0 h-full w-full" />
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-[#061a30]/45 via-transparent to-transparent" />
-        <span className="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1.5 text-xs font-semibold text-ocean backdrop-blur">
-          {event.category}
-        </span>
         <span className="absolute bottom-3.5 right-4 inline-flex items-center gap-1.5 rounded-full bg-black/35 px-3 py-1 text-xs font-semibold text-white backdrop-blur">
           <Calendar size={13} /> {event.year}
         </span>

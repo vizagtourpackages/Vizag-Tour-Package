@@ -1,12 +1,11 @@
+import { pageMetadata } from "@/lib/seo";
 import { createPublicClient as createClient } from "@/lib/supabase/public";
 import TourPackagesClient from "./TourPackagesClient";
+import PackageTable from "@/components/PackageTable";
 import { sortByDisplayOrder } from "@/lib/content";
 import { withDisplayPrices } from "@/lib/stay";
 
-export const metadata = {
-  title: "Tour Packages | Vizag Tour Packages",
-  description: "Explore our wide range of Vizag tour packages. From day trips to multi-day itineraries, find the perfect vacation package for Araku Valley and Visakhapatnam.",
-};
+export const generateMetadata = () => pageMetadata("tour-packages");
 
 export default async function TourPackagesPage() {
   const supabase = await createClient();
@@ -46,6 +45,11 @@ export default async function TourPackagesPage() {
     : [];
 
   return (
-    <TourPackagesClient initialPackages={displayPackages} />
+    <>
+      <TourPackagesClient initialPackages={displayPackages} />
+      <div className="container-max px-4 pb-20 sm:px-6 lg:px-8">
+        <PackageTable packages={validPackages} />
+      </div>
+    </>
   );
 }

@@ -500,3 +500,7 @@ input[type="date"], input[type="time"] {
 input[type="date"]::-webkit-date-and-time-value { text-align: left; min-height: 1.4em; }
 /* Keep fixed bars out from under the notch / home indicator */
 .safe-top { padding-top: env(safe-area-inset-top); }
+
+/* Rich text editor (admin): placeholder on an empty document */
+.ProseMirror p.is-editor-empty:first-child::before { content: attr(data-placeholder); float: left; height: 0; pointer-events: none; color: #9ca3af; }
+.ProseMirror .ProseMirror-selectednode { outline: 2px solid var(--color-teal); }

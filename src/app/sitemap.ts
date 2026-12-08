@@ -1,31 +1,47 @@
 import type { MetadataRoute } from "next";
-import { createPublicClient as createClient } from "@/lib/supabase/public";
+import { createPublicClient } from "@/lib/supabase/public";
 import { nowToTheMinute } from "@/lib/format";
 import { absoluteUrl } from "@/lib/site";
 
+type Entry = MetadataRoute.Sitemap[number];
+
+const validDate = (v?: string | null) => {
+  if (!v) return undefined;
+  const d = new Date(v);
+  return Number.isNaN(d.getTime()) ? undefined : d;
+};
+// path segments must be plain: a stray space, slash or empty value would make an invalid address
+const safe = (v?: string | null) => (v && /^[A-Za-z0-9._~-]+$/.test(v) ? v : null);
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   const nowIso = nowToTheMinute();
+  const rows = async (table: string, select: string, extra?: (q: any) => any) => {
+    try {
+      let q: any = supabase.from(table).select(select).eq("is_published", true);
+      if (extra) q = extra(q);
+      const { data } = await q;
+      return (data || []) as any[];
+    } catch {
+      return [];
+    }
+  };
 
   const [packages, hotels, posts, guides, places, events, devotional] = await Promise.all([
-    supabase.from("tour_packages").select("slug, updated_at").eq("is_published", true),
-    supabase.from("hotels_resorts").select("slug, updated_at").eq("is_published", true),
-    supabase.from("blog_posts").select("slug, updated_at, published_at, noindex").eq("is_published", true).or(`published_at.is.null,published_at.lte.${nowIso}`),
-    supabase.from("travel_guides").select("slug, id, updated_at").eq("is_published", true),
-    supabase.from("places_to_visit").select("id, updated_at").eq("is_published", true),
-    supabase.from("upcoming_events").select("id, updated_at").eq("is_published", true),
-    supabase.from("top_destinations").select("id, updated_at").eq("is_published", true),
+    rows("tour_packages", "slug, updated_at"),
+    rows("hotels_resorts", "slug, updated_at"),
+    rows("blog_posts", "slug, updated_at, published_at, noindex", (q) => q.or(`published_at.is.null,published_at.lte.${nowIso}`)),
+    rows("travel_guides", "slug, id, updated_at"),
+    rows("places_to_visit", "id, updated_at"),
+    rows("upcoming_events", "slug, id, updated_at"),
+    rows("top_destinations", "id, updated_at"),
   ]);
 
-  const stat = (path: string, priority = 0.6, changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"] = "weekly"): MetadataRoute.Sitemap[number] => ({
-    url: absoluteUrl(path),
-    changeFrequency,
-    priority,
-  });
+  const stat = (path: string, priority: number, changeFrequency: Entry["changeFrequency"] = "weekly"): Entry => ({ url: absoluteUrl(path), changeFrequency, priority });
+  const dyn = (base: string, key: string | null, updated: string | null | undefined, priority: number, changeFrequency: Entry["changeFrequency"]): Entry[] =>
+    key ? [{ url: absoluteUrl(`${base}/${key}`), lastModified: validDate(updated), changeFrequency, priority }] : [];
 
-  const date = (v?: string | null) => (v ? new Date(v) : undefined);
-
-  return [
+  const list: Entry[] = [
     stat("/", 1, "daily"),
     stat("/tour-packages", 0.9, "daily"),
     stat("/hotels-and-resorts", 0.9, "daily"),
@@ -41,12 +57,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     stat("/how-it-works", 0.5, "monthly"),
     stat("/about", 0.4, "monthly"),
     stat("/contact", 0.4, "monthly"),
-    ...(packages.data || []).map((p) => ({ url: absoluteUrl(`/packages/${p.slug}`), lastModified: date(p.updated_at), changeFrequency: "weekly" as const, priority: 0.8 })),
-    ...(hotels.data || []).map((h) => ({ url: absoluteUrl(`/resorts/${h.slug}`), lastModified: date(h.updated_at), changeFrequency: "weekly" as const, priority: 0.7 })),
-    ...(posts.data || []).filter((p) => !p.noindex).map((p) => ({ url: absoluteUrl(`/blog/${p.slug}`), lastModified: date(p.updated_at || p.published_at), changeFrequency: "monthly" as const, priority: 0.7 })),
-    ...(guides.data || []).map((g) => ({ url: absoluteUrl(`/travel-guides/${g.slug || g.id}`), lastModified: date(g.updated_at), changeFrequency: "monthly" as const, priority: 0.5 })),
-    ...(places.data || []).map((p) => ({ url: absoluteUrl(`/top-tourist-places/${p.id}`), lastModified: date(p.updated_at), changeFrequency: "monthly" as const, priority: 0.5 })),
-    ...(events.data || []).map((e) => ({ url: absoluteUrl(`/events/${e.id}`), lastModified: date(e.updated_at), changeFrequency: "monthly" as const, priority: 0.4 })),
-    ...(devotional.data || []).map((d) => ({ url: absoluteUrl(`/devotional/${d.id}`), lastModified: date(d.updated_at), changeFrequency: "monthly" as const, priority: 0.5 })),
+    ...packages.flatMap((p) => dyn("/packages", safe(p.slug), p.updated_at, 0.8, "weekly")),
+    ...hotels.flatMap((h) => dyn("/resorts", safe(h.slug), h.updated_at, 0.7, "weekly")),
+    ...posts.filter((p) => !p.noindex).flatMap((p) => dyn("/blog", safe(p.slug), p.updated_at || p.published_at, 0.7, "monthly")),
+    ...guides.flatMap((g) => dyn("/travel-guides", safe(g.slug) || safe(g.id), g.updated_at, 0.5, "monthly")),
+    ...places.flatMap((p) => dyn("/top-tourist-places", safe(p.id), p.updated_at, 0.5, "monthly")),
+    ...events.flatMap((e) => dyn("/events", safe(e.slug) || safe(e.id), e.updated_at, 0.4, "monthly")),
+    ...devotional.flatMap((d) => dyn("/devotional", safe(d.id), d.updated_at, 0.5, "monthly")),
   ];
+
+  // each address once
+  const seen = new Set<string>();
+  return list.filter((e) => (seen.has(e.url) ? false : (seen.add(e.url), true)));
 }

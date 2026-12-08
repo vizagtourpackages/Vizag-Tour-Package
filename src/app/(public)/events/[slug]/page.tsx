@@ -10,6 +10,10 @@ import { stripHtml } from "@/lib/content";
 
 async function getEvent(id: string) {
   const supabase = await createClient();
+  const bySlug = await supabase.from("upcoming_events").select("*").eq("slug", id).maybeSingle();
+  if (bySlug.data) return bySlug.data;
+  // ids are UUIDs; anything else cannot match and would only raise a query error
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
   const { data } = await supabase.from("upcoming_events").select("*").eq("id", id).maybeSingle();
   return data;
 }

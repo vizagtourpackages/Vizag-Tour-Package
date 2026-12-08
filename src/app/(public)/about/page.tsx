@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/seo";
 import { Metadata } from "next";
 import Link from "next/link";
 import { Award, CreditCard, Clock, MapPin, ShieldCheck, Users, Car, Phone } from "lucide-react";
@@ -9,10 +10,7 @@ import { stats } from "@/data/siteInfo";
 import { waMessages, waUrl } from "@/lib/whatsapp";
 import { getSiteSettings } from "@/lib/settings";
 
-export const metadata: Metadata = {
-  title: "About Us",
-  description: "Vizag Tour Packages is run by Araku Eco Stays & Travels — a local team offering Vizag sightseeing, Araku Valley tours, hotels, cabs and custom holidays at fixed prices.",
-};
+export const generateMetadata = () => pageMetadata("about");
 
 const values = [
   { icon: MapPin, title: "Local expertise", text: "Years of dedicated service in Visakhapatnam, with deep knowledge of local routes, timings and hidden gems." },

@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { ArrowRight, Plane, MapPin, Building, Mountain, Users } from "lucide-react";
 import HeroSection from "@/components/HeroSection";
@@ -25,6 +26,8 @@ import HotelCard from "@/components/HotelCard";
 import NewsPromoCard from "@/components/NewsPromoCard";
 
 import { createPublicClient as createClient } from "@/lib/supabase/public";
+
+export const generateMetadata = () => pageMetadata("home");
 
 export default async function Home() {
   const supabase = await createClient();
@@ -326,7 +329,7 @@ export default async function Home() {
           <ScrollReveal delay={0.2}>
             <ScrollCarousel>
               {displayDestinations.map((destination) => (
-                <div key={destination.id} className="min-w-[280px] w-[280px] sm:w-[calc(25%-15px)] flex-shrink-0 snap-start">
+                <div key={destination.id} className="w-[340px] sm:w-[calc(33.333%-14px)] flex-shrink-0 snap-start">
                   <DestinationCard destination={destination as any} basePath="/devotional" />
                 </div>
               ))}
@@ -388,7 +391,7 @@ export default async function Home() {
           <ScrollReveal delay={0.2}>
             <ScrollCarousel>
               {displayHillStations.map((station) => (
-                <div key={station.id} className="w-[280px] sm:w-[280px] md:w-[calc(33.333%-1.25rem)] lg:w-[calc(25%-1.25rem)] flex-shrink-0 snap-start">
+                <div key={station.id} className="w-[340px] md:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)] flex-shrink-0 snap-start">
                   <DestinationCard destination={station} />
                 </div>
               ))}
@@ -415,7 +418,7 @@ export default async function Home() {
           <ScrollReveal delay={0.2}>
             <ScrollCarousel>
               {displayPlaces.map((destination) => (
-                <div key={destination.id} className="w-[280px] sm:w-[280px] md:w-[calc(33.333%-1.25rem)] lg:w-[calc(25%-1.25rem)] flex-shrink-0 snap-start">
+                <div key={destination.id} className="w-[340px] md:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)] flex-shrink-0 snap-start">
                   <DestinationCard destination={destination as any} />
                 </div>
               ))}
@@ -442,7 +445,7 @@ export default async function Home() {
           <ScrollReveal delay={0.2}>
             <ScrollCarousel>
               {displayGuides.map((guide: any) => (
-                <div key={guide.id} className="w-[280px] sm:w-[280px] md:w-[calc(33.333%-1.25rem)] lg:w-[calc(25%-1.25rem)] flex-shrink-0 snap-start">
+                <div key={guide.id} className="w-[340px] md:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)] flex-shrink-0 snap-start">
                   <GuideCard guide={guide} />
                 </div>
               ))}

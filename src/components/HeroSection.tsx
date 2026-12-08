@@ -214,11 +214,11 @@ export default function HeroSection({ tiles = [] }: { tiles?: HeroTile[] }) {
                       </div>
                       <h3 className="mt-3 font-heading text-[1.25rem] leading-tight sm:text-[1.55rem]">{tiles[0].title}</h3>
                       {tiles[0].description && (
-                        <p className="mt-2 line-clamp-2 text-[0.82rem] leading-relaxed text-white/80 sm:line-clamp-3 sm:text-[0.9rem]">
+                        <p className="mt-2 hidden text-[0.82rem] leading-relaxed text-white/80 sm:line-clamp-3 sm:block sm:text-[0.9rem]">
                           {tiles[0].description}
                         </p>
                       )}
-                      <div className="mt-3.5 flex items-center pr-16">
+                      <div className="mt-3.5 flex items-center pr-12 sm:pr-16">
                         {tiles[0].price ? (
                           <span className="text-[0.8rem] text-white/75">
                             Starting from <span className="font-heading text-[1.3rem] text-white">₹{tiles[0].price.toLocaleString("en-IN")}</span>
@@ -228,9 +228,9 @@ export default function HeroSection({ tiles = [] }: { tiles?: HeroTile[] }) {
                     </div>
                   <span
                   aria-hidden
-                  className="absolute bottom-4 right-4 z-10 grid h-12 w-12 shrink-0 place-items-center rounded-full border border-white/45 bg-[radial-gradient(circle_at_30%_22%,rgba(255,255,255,.7),rgba(255,255,255,.18)_46%,rgba(255,255,255,.06)_100%)] text-white shadow-[inset_0_1px_1px_rgba(255,255,255,.75),inset_0_-10px_16px_rgba(255,255,255,.14),0_12px_26px_-8px_rgba(0,0,0,.55)] backdrop-blur-md transition-[transform,background-color] duration-300 group-hover:scale-110 group-hover:bg-white/30"
+                  className="absolute bottom-3 right-3 z-10 grid h-9 w-9 shrink-0 sm:bottom-4 sm:right-4 sm:h-12 sm:w-12 place-items-center rounded-full border border-white/45 bg-[radial-gradient(circle_at_30%_22%,rgba(255,255,255,.7),rgba(255,255,255,.18)_46%,rgba(255,255,255,.06)_100%)] text-white shadow-[inset_0_1px_1px_rgba(255,255,255,.75),inset_0_-10px_16px_rgba(255,255,255,.14),0_12px_26px_-8px_rgba(0,0,0,.55)] backdrop-blur-md transition-[transform,background-color] duration-300 group-hover:scale-110 group-hover:bg-white/30"
                   >
-                    <Arrow className="h-5 w-5 transition-transform duration-300 group-hover:translate-x-0.5" />
+                    <Arrow className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 sm:h-5 sm:w-5" />
                   </span>
                   </>
                 )}

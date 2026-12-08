@@ -68,7 +68,7 @@ export default function ScrollCarousel({ children, gap = "gap-5", wide = false }
 
       {/* soft edge fade on mobile: signals "more this way" */}
       {canRight && !wide && (
-        <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l from-warm-white/90 to-transparent md:hidden" />
+        <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0 z-10 w-4 bg-gradient-to-l from-warm-white/60 to-transparent md:hidden" />
       )}
 
       <div

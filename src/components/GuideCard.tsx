@@ -23,9 +23,6 @@ export default function GuideCard({ guide }: GuideCardProps) {
           <PlaceholderImage gradient={guide.imageGradient} alt={guide.title} className="absolute inset-0 h-full w-full" />
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-[#061a30]/55 via-transparent to-transparent" />
-        <span className="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1.5 text-xs font-semibold text-ocean backdrop-blur">
-          {guide.category}
-        </span>
       </div>
 
       <div className="flex min-w-0 flex-1 flex-col p-6">

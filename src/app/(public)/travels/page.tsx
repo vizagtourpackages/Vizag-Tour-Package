@@ -1,7 +1,10 @@
+import { pageMetadata } from "@/lib/seo";
 import { Suspense } from "react";
 import { createPublicClient as createClient } from "@/lib/supabase/public";
 import TravelsClient from "./TravelsClient";
 import { readFares } from "@/lib/fares";
+
+export const generateMetadata = () => pageMetadata("travels");
 
 export default async function TravelsPage() {
   const supabase = await createClient();

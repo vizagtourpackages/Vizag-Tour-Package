@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { destinationDetails } from "@/data/destinations";
-import { createPublicClient as createClient } from "@/lib/supabase/public";
+import { createPublicClient } from "@/lib/supabase/public";
+import { pageMetadata } from "@/lib/seo";
 
 /** Places that have their own public page, all editable under Admin → Destination Pages. */
 export const DESTINATION_SLUGS = ["araku-valley", "lambasingi", "vanjangi", "maredumilli"] as const;
@@ -28,17 +29,10 @@ export function defaultDestination(slug: DestinationSlug) {
   };
 }
 
-/** SEO title and description follow what the admin saved. */
+/** SEO text: the admin's Global SEO entry, else the built-in text; the share image is the page's own photo. */
 export async function destinationMetadata(slug: DestinationSlug): Promise<Metadata> {
-  const supabase = await createClient();
-  const { data } = await supabase.from("destination_pages").select("name, description, image_url").eq("id", slug).maybeSingle();
-  const fallback = defaultDestination(slug);
-  const title = `${data?.name || fallback.name} Tour Packages`;
-  const description = (data?.description || fallback.description).slice(0, 300);
-  return {
-    title,
-    description,
-    alternates: { canonical: `/${slug}` },
-    openGraph: { title, description, images: data?.image_url ? [data.image_url] : undefined },
-  };
+  const base = await pageMetadata(slug);
+  const { data } = await createPublicClient().from("destination_pages").select("image_url").eq("id", slug).maybeSingle();
+  if (!data?.image_url) return base;
+  return { ...base, openGraph: { ...base.openGraph, images: [data.image_url] }, twitter: { ...base.twitter, images: [data.image_url] } };
 }

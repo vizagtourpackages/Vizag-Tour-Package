@@ -153,6 +153,21 @@ export async function moveTourPackage(id: string, direction: 'up' | 'down') {
   revalidatePath('/')
 }
 
+/** Saves a full drag-and-drop order (ids from first to last). */
+export async function reorderTourPackages(ids: string[]): Promise<{ success: boolean; error?: string }> {
+  const supabase = await createClient()
+  const { data: auth } = await supabase.auth.getUser()
+  if (!auth.user) return { success: false, error: 'You are signed out. Please sign in again.' }
+  for (let i = 0; i < ids.length; i++) {
+    const { error } = await supabase.from('tour_packages').update({ display_order: i + 1 }).eq('id', ids[i])
+    if (error) return { success: false, error: error.message }
+  }
+  revalidatePath('/', 'layout')
+  revalidatePath('/admin/tour-packages')
+  revalidatePath('/tour-packages')
+  return { success: true }
+}
+
 export async function toggleFeatured(id: string, show_on_home: boolean) {
   const supabase = await createClient()
   const { error } = await supabase.from('tour_packages').update({ show_on_home }).eq('id', id)

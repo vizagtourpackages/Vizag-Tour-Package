@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/seo";
 import { Metadata } from "next";
 import Link from "next/link";
 import { Clock, Search } from "lucide-react";
@@ -9,12 +10,10 @@ import { stripHtml } from "@/lib/content";
 
 const PAGE_SIZE = 9;
 
-export const metadata: Metadata = {
-  title: "Blog — Vizag & Araku travel tips, guides and stories",
-  description: "Travel tips, itineraries and local guides for Visakhapatnam, Araku Valley, Lambasingi and Vanjangi from the Vizag Tour Packages team.",
-  alternates: { canonical: absoluteUrl("/blog"), types: { "application/rss+xml": absoluteUrl("/blog/rss.xml") } },
-  openGraph: { title: "Vizag Tour Packages Blog", description: "Travel tips, itineraries and local guides for Vizag and Araku.", url: absoluteUrl("/blog"), type: "website" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const base = await pageMetadata("blog");
+  return { ...base, alternates: { ...base.alternates, types: { "application/rss+xml": absoluteUrl("/blog/rss.xml") } } };
+}
 
 export default async function BlogIndexPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const sp = await searchParams;

@@ -1,10 +1,8 @@
+import { pageMetadata } from "@/lib/seo";
 import { createPublicClient as createClient } from "@/lib/supabase/public";
 import PlacesClient from "./PlacesClient";
 
-export const metadata = {
-  title: "Vizag Sightseeing | Top Tourist Places in Visakhapatnam",
-  description: "Explore the best sightseeing locations and top tourist places in Visakhapatnam — beaches, viewpoints, museums, temples and more.",
-};
+export const generateMetadata = () => pageMetadata("top-tourist-places");
 
 export default async function VizagSightseeingPage({ searchParams }: { searchParams: Promise<{ [key: string]: string | string[] | undefined }> }) {
   const resolved = await searchParams;
