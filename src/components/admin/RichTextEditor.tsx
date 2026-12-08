@@ -5,10 +5,20 @@ import { useEditor, EditorContent, useEditorState } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import Image from '@tiptap/extension-image'
 import Placeholder from '@tiptap/extension-placeholder'
+import TextAlign from '@tiptap/extension-text-align'
+import Highlight from '@tiptap/extension-highlight'
+import { TextStyle, Color } from '@tiptap/extension-text-style'
+import { TableKit } from '@tiptap/extension-table'
+import { TaskList, TaskItem } from '@tiptap/extension-list'
+import Subscript from '@tiptap/extension-subscript'
+import Superscript from '@tiptap/extension-superscript'
+import Youtube from '@tiptap/extension-youtube'
+import CharacterCount from '@tiptap/extension-character-count'
 import { Extension, Node, mergeAttributes } from '@tiptap/core'
 import {
   Bold, Italic, Underline as UnderlineIcon, Link as LinkIcon, Heading2, Heading3, List, ListOrdered, Quote,
-  Undo2, Redo2, Image as ImageIcon, LayoutGrid, X, Loader2, MousePointerClick,
+  Undo2, Redo2, Strikethrough, Code, SquareCode, Minus, AlignLeft, AlignCenter, AlignRight, AlignJustify,
+  Highlighter, Table as TableIcon, ListChecks, Subscript as SubIcon, Superscript as SupIcon, Video as YoutubeIcon, RemoveFormatting, Palette, Image as ImageIcon, LayoutGrid, X, Loader2, MousePointerClick,
 } from 'lucide-react'
 import { compressImage } from '@/lib/compressImage'
 
@@ -61,11 +71,22 @@ export default function RichTextEditor({ value, onChange, placeholder }: RichTex
   const editor = useEditor({
     immediatelyRender: false, // the page is server-rendered first
     extensions: [
-      StarterKit.configure({ heading: { levels: [2, 3] }, link: { openOnClick: false, autolink: true, HTMLAttributes: { rel: 'noopener', target: null } } }),
+      StarterKit.configure({ heading: { levels: [1, 2, 3, 4, 5, 6] }, link: { openOnClick: false, autolink: true, HTMLAttributes: { rel: 'noopener', target: null } } }),
       Image,
       ImageRow,
       ImageCell,
       KeepLayoutAttributes,
+      TextAlign.configure({ types: ['heading', 'paragraph'] }),
+      Highlight.configure({ multicolor: true }),
+      TextStyle,
+      Color,
+      TableKit.configure({ table: { resizable: false } }),
+      TaskList,
+      TaskItem.configure({ nested: true }),
+      Subscript,
+      Superscript,
+      Youtube.configure({ nocookie: true, width: 640, height: 360 }),
+      CharacterCount,
       Placeholder.configure({ placeholder: placeholder || 'Start writing…' }),
     ],
     content: value || '',
@@ -83,7 +104,14 @@ export default function RichTextEditor({ value, onChange, placeholder }: RichTex
     selector: ({ editor }) => ({
       bold: !!editor?.isActive('bold'), italic: !!editor?.isActive('italic'), underline: !!editor?.isActive('underline'),
       link: !!editor?.isActive('link'), h2: !!editor?.isActive('heading', { level: 2 }), h3: !!editor?.isActive('heading', { level: 3 }),
-      ul: !!editor?.isActive('bulletList'), ol: !!editor?.isActive('orderedList'), quote: !!editor?.isActive('blockquote'),
+      ul: !!editor?.isActive('bulletList'), task: !!editor?.isActive('taskList'),
+      strike: !!editor?.isActive('strike'), code: !!editor?.isActive('code'), codeBlock: !!editor?.isActive('codeBlock'),
+      sub: !!editor?.isActive('subscript'), sup: !!editor?.isActive('superscript'), highlight: !!editor?.isActive('highlight'),
+      inTable: !!editor?.isActive('table'),
+      heading: ([1, 2, 3, 4, 5, 6].find((l) => editor?.isActive('heading', { level: l })) ?? 0) as number,
+      align: (['center', 'right', 'justify'].find((x) => editor?.isActive({ textAlign: x })) ?? 'left') as string,
+      color: (editor?.getAttributes('textStyle').color as string | undefined) ?? '#0c1d33',
+      words: editor?.storage.characterCount?.words?.() ?? 0, ol: !!editor?.isActive('orderedList'), quote: !!editor?.isActive('blockquote'),
       canUndo: !!editor?.can().undo(), canRedo: !!editor?.can().redo(),
     }),
   })
@@ -158,19 +186,48 @@ export default function RichTextEditor({ value, onChange, placeholder }: RichTex
   return (
     <div className="border rounded-xl bg-white overflow-hidden flex flex-col">
       <div role="toolbar" aria-label="Formatting" className="bg-gray-50 border-b p-2 flex flex-wrap items-center gap-1">
+        <select
+          aria-label="Text style"
+          value={a.heading ?? 0}
+          onChange={(e) => {
+            const level = Number(e.target.value)
+            if (level === 0) editor.chain().focus().setParagraph().run()
+            else editor.chain().focus().setHeading({ level: level as 1 | 2 | 3 | 4 | 5 | 6 }).run()
+          }}
+          className="h-9 rounded border border-gray-300 bg-white px-2 text-sm font-medium text-gray-800"
+        >
+          <option value={0}>Paragraph</option>
+          {[1, 2, 3, 4, 5, 6].map((l) => <option key={l} value={l}>Heading {l}</option>)}
+        </select>
+        <Divider />
         <ToolbarButton icon={<Bold size={16} />} on={a.bold} onClick={run(() => editor.chain().focus().toggleBold().run())} tooltip="Bold" />
         <ToolbarButton icon={<Italic size={16} />} on={a.italic} onClick={run(() => editor.chain().focus().toggleItalic().run())} tooltip="Italic" />
         <ToolbarButton icon={<UnderlineIcon size={16} />} on={a.underline} onClick={run(() => editor.chain().focus().toggleUnderline().run())} tooltip="Underline" />
+        <ToolbarButton icon={<Strikethrough size={16} />} on={a.strike} onClick={run(() => editor.chain().focus().toggleStrike().run())} tooltip="Strikethrough" />
+        <ToolbarButton icon={<SubIcon size={16} />} on={a.sub} onClick={run(() => editor.chain().focus().toggleSubscript().run())} tooltip="Subscript" />
+        <ToolbarButton icon={<SupIcon size={16} />} on={a.sup} onClick={run(() => editor.chain().focus().toggleSuperscript().run())} tooltip="Superscript" />
+        <label className="relative grid size-9 cursor-pointer place-items-center rounded hover:bg-gray-200 focus-within:ring-2 focus-within:ring-teal" title="Text colour">
+          <Palette size={16} aria-hidden style={{ color: a.color }} />
+          <span className="sr-only">Text colour</span>
+          <input type="color" value={a.color || '#0c1d33'} onChange={(e) => editor.chain().focus().setColor(e.target.value).run()} className="absolute inset-0 cursor-pointer opacity-0" />
+        </label>
+        <ToolbarButton icon={<Highlighter size={16} />} on={a.highlight} onClick={run(() => editor.chain().focus().toggleHighlight({ color: '#fef08a' }).run())} tooltip="Highlight" />
+        <ToolbarButton icon={<RemoveFormatting size={16} />} onClick={run(() => editor.chain().focus().unsetAllMarks().clearNodes().run())} tooltip="Clear formatting" />
         <Divider />
-        <ToolbarButton icon={<LinkIcon size={16} />} on={a.link} onClick={handleLink} tooltip="Link" />
-        <Divider />
-        <ToolbarButton icon={<Heading2 size={16} />} on={a.h2} onClick={run(() => editor.chain().focus().toggleHeading({ level: 2 }).run())} tooltip="Heading 2" />
-        <ToolbarButton icon={<Heading3 size={16} />} on={a.h3} onClick={run(() => editor.chain().focus().toggleHeading({ level: 3 }).run())} tooltip="Heading 3" />
+        <ToolbarButton icon={<AlignLeft size={16} />} on={a.align === 'left'} onClick={run(() => editor.chain().focus().setTextAlign('left').run())} tooltip="Align left" />
+        <ToolbarButton icon={<AlignCenter size={16} />} on={a.align === 'center'} onClick={run(() => editor.chain().focus().setTextAlign('center').run())} tooltip="Align centre" />
+        <ToolbarButton icon={<AlignRight size={16} />} on={a.align === 'right'} onClick={run(() => editor.chain().focus().setTextAlign('right').run())} tooltip="Align right" />
+        <ToolbarButton icon={<AlignJustify size={16} />} on={a.align === 'justify'} onClick={run(() => editor.chain().focus().setTextAlign('justify').run())} tooltip="Justify" />
         <Divider />
         <ToolbarButton icon={<List size={16} />} on={a.ul} onClick={run(() => editor.chain().focus().toggleBulletList().run())} tooltip="Bullet list" />
         <ToolbarButton icon={<ListOrdered size={16} />} on={a.ol} onClick={run(() => editor.chain().focus().toggleOrderedList().run())} tooltip="Numbered list" />
+        <ToolbarButton icon={<ListChecks size={16} />} on={a.task} onClick={run(() => editor.chain().focus().toggleTaskList().run())} tooltip="Checklist" />
         <ToolbarButton icon={<Quote size={16} />} on={a.quote} onClick={run(() => editor.chain().focus().toggleBlockquote().run())} tooltip="Quote" />
+        <ToolbarButton icon={<Code size={16} />} on={a.code} onClick={run(() => editor.chain().focus().toggleCode().run())} tooltip="Inline code" />
+        <ToolbarButton icon={<SquareCode size={16} />} on={a.codeBlock} onClick={run(() => editor.chain().focus().toggleCodeBlock().run())} tooltip="Code block" />
+        <ToolbarButton icon={<Minus size={16} />} onClick={run(() => editor.chain().focus().setHorizontalRule().run())} tooltip="Divider line" />
         <Divider />
+        <ToolbarButton icon={<LinkIcon size={16} />} on={a.link} onClick={handleLink} tooltip="Link" />
         <label className="p-2 hover:bg-gray-200 rounded cursor-pointer transition-colors focus-within:ring-2 focus-within:ring-teal" title="Insert image">
           {uploading ? <Loader2 size={16} className="animate-spin text-teal" aria-hidden /> : <ImageIcon size={16} aria-hidden />}
           <span className="sr-only">Insert image</span>
@@ -179,7 +236,11 @@ export default function RichTextEditor({ value, onChange, placeholder }: RichTex
         <button type="button" onClick={() => setShowImageRowModal(true)} className="p-2 hover:bg-gray-200 rounded transition-colors flex items-center gap-1.5 text-sm font-medium text-gray-700" title="Insert image row">
           <LayoutGrid size={16} aria-hidden /> Image Row
         </button>
-        <Divider />
+        <ToolbarButton icon={<YoutubeIcon size={16} />} onClick={() => {
+          const url = window.prompt('YouTube video link:')
+          if (url?.trim()) editor.chain().focus().setYoutubeVideo({ src: url.trim() }).run()
+        }} tooltip="YouTube video" />
+        <ToolbarButton icon={<TableIcon size={16} />} on={a.inTable} onClick={run(() => editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run())} tooltip="Insert table" />
         <button type="button" onClick={handleAddButton} className="p-2 hover:bg-gray-200 rounded transition-colors flex items-center gap-1.5 text-sm font-medium text-gray-700" title="Insert call to action button">
           <MousePointerClick size={16} aria-hidden /> Add Button
         </button>
@@ -189,7 +250,27 @@ export default function RichTextEditor({ value, onChange, placeholder }: RichTex
         </span>
       </div>
 
+      {a.inTable && (
+        <div role="toolbar" aria-label="Table" className="flex flex-wrap items-center gap-1 border-b bg-teal/5 p-2 text-sm">
+          <span className="mr-1 font-semibold text-gray-700">Table:</span>
+          {([
+            ['Row above', () => editor.chain().focus().addRowBefore().run()],
+            ['Row below', () => editor.chain().focus().addRowAfter().run()],
+            ['Delete row', () => editor.chain().focus().deleteRow().run()],
+            ['Column left', () => editor.chain().focus().addColumnBefore().run()],
+            ['Column right', () => editor.chain().focus().addColumnAfter().run()],
+            ['Delete column', () => editor.chain().focus().deleteColumn().run()],
+            ['Header row', () => editor.chain().focus().toggleHeaderRow().run()],
+            ['Merge / split', () => editor.chain().focus().mergeOrSplit().run()],
+            ['Delete table', () => editor.chain().focus().deleteTable().run()],
+          ] as [string, () => void][]).map(([label, fn]) => (
+            <button key={label} type="button" onClick={fn} className="rounded border border-gray-300 bg-white px-2.5 py-1.5 font-medium text-gray-800 hover:bg-gray-100">{label}</button>
+          ))}
+        </div>
+      )}
+
       <EditorContent editor={editor} />
+      <p className="border-t bg-gray-50 px-3 py-1.5 text-xs text-gray-500" aria-live="off">{a.words ?? 0} words</p>
 
       {showImageRowModal && <ImageRowModal onClose={() => setShowImageRowModal(false)} onInsert={insertRow} uploadFile={uploadFile} />}
     </div>
