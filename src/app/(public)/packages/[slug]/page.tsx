@@ -5,6 +5,7 @@ import PackageCard from "@/components/PackageCard";
 import PackageBookingButton from "@/components/PackageBookingButton";
 import PackageBookingSidebar from "@/components/booking/PackageBookingSidebar";
 import PackageTabs from "@/components/PackageTabs";
+import ReadMore from "@/components/ReadMore";
 import StayOptions from "@/components/booking/StayOptions";
 import { applyDisplayPrice, buildStayOptions, withDisplayPrices } from "@/lib/stay";
 import { stayLegs } from "@/lib/areas";
@@ -20,17 +21,26 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const supabase = await createClient();
   const { data: pkg } = await supabase
     .from("tour_packages")
-    .select("title, description")
+    .select("title, duration, price, price_label, overview_description, description, destination_tags, meta_title, meta_description, meta_keywords, og_image_url, cover_image_url, image_url")
     .eq("slug", resolvedParams.slug)
-    .single();
+    .maybeSingle();
 
   if (!pkg) {
     return { title: "Package Not Found" };
   }
 
+  const places = (pkg.destination_tags || []).slice(0, 4).join(", ");
+  // admin text first; otherwise a description that names the place, the length and the starting price
+  const generated = `${pkg.title}: ${pkg.duration || "Vizag tour"} from Visakhapatnam${places ? ` covering ${places}` : ""}.${Number(pkg.price) > 0 ? ` Starting from ₹${Number(pkg.price).toLocaleString("en-IN")} ${(pkg.price_label || "per couple").toLowerCase()}.` : ""} Book with Vizag Tour Packages.`;
+  const description = (pkg.meta_description || pkg.overview_description || pkg.description || generated).replace(/\s+/g, " ").trim().slice(0, 300);
+  const title = pkg.meta_title || `${pkg.title} | Vizag Tour Package`;
+  const image = pkg.og_image_url || pkg.cover_image_url || pkg.image_url;
   return {
-    title: `${pkg.title} | ${siteInfo.name}`,
-    description: pkg.description || `Book the ${pkg.title} tour package with us today!`,
+    title: { absolute: title },
+    description,
+    keywords: pkg.meta_keywords || [pkg.title, "vizag tour packages", places].filter(Boolean).join(", "),
+    alternates: { canonical: `/packages/${resolvedParams.slug}` },
+    openGraph: { title, description, type: "website", images: image ? [image] : undefined },
   };
 }
 
@@ -89,48 +99,40 @@ export default async function PackageDetailPage({ params }: { params: Promise<{ 
 
           {/* Main Content */}
           <div className="lg:col-span-2 space-y-12">
-            {/* Hero Image */}
-            <div className="relative aspect-[4/3] md:aspect-[50/30] max-h-[500px] rounded-[32px] overflow-hidden bg-sand shadow-sm flex flex-col justify-end">
-              <img
-                src={pkg.cover_image_url || pkg.image_url}
-                alt={pkg.title}
-                className="absolute inset-0 w-full h-full object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-charcoal/90 via-charcoal/30 to-transparent pointer-events-none" />
-
-              <div className="absolute top-6 left-6 z-20">
-                <Link href="/tour-packages" className="inline-flex items-center gap-1.5 text-xs font-bold text-charcoal hover:text-teal transition-colors bg-white/90 backdrop-blur-md px-4 py-2 rounded-full border border-white/20 shadow-sm">
-                  <ChevronRight size={14} className="rotate-180" /> Back to Tour Packages
+            {/* Hero: clean photo, then the title block */}
+            <header>
+              <div className="relative aspect-[16/10] max-h-[480px] w-full overflow-hidden rounded-[28px] bg-sand md:aspect-[16/8]">
+                <img src={pkg.cover_image_url || pkg.image_url} alt={pkg.title} fetchPriority="high" className="absolute inset-0 h-full w-full object-cover" />
+                <Link href="/tour-packages" className="absolute left-4 top-4 inline-flex min-h-11 items-center gap-1.5 rounded-full bg-white px-4 text-xs font-bold text-charcoal shadow-sm transition-colors hover:text-teal">
+                  <ChevronRight size={14} className="rotate-180" aria-hidden /> All packages
                 </Link>
               </div>
 
-              <div className="relative z-10 p-6 sm:p-10 w-full">
-                <div className="flex flex-wrap gap-2 mb-3">
-                  {pkg.badge && !pkg.badge.match(/\d+\s*[DN]/i) && (
-                    <span className="text-[10px] sm:text-xs font-black tracking-widest uppercase px-3 py-1.5 rounded-full bg-coral text-white shadow-sm border border-coral/20">
-                      {pkg.badge}
-                    </span>
-                  )}
-                  <span className="text-[10px] sm:text-xs font-black tracking-widest uppercase px-3 py-1.5 rounded-full bg-teal text-white shadow-sm">
-                    {pkg.duration}
-                  </span>
-                </div>
-                <h1 className="text-xl sm:text-2xl md:text-3xl font-heading font-black text-white leading-tight tracking-tight drop-shadow-md max-w-3xl">
-                  {pkg.title}
-                </h1>
-
-                {Number(pkg.rating) > 0 && (
-                  <p className="flex items-center gap-2 mt-3 text-sm font-medium text-white/90 drop-shadow-md">
-                    <Star size={16} className="fill-amber text-amber" aria-hidden />
-                    <span>
-                      Rated {pkg.rating}
-                      {Number(pkg.review_count) > 0 && ` (${pkg.review_count.toLocaleString('en-IN')} reviews)`}
-                    </span>
-                  </p>
+              <div className="mt-6 flex flex-wrap items-center gap-2">
+                {pkg.badge && !pkg.badge.match(/\d+\s*[DN]/i) && (
+                  <span className="rounded-full bg-coral px-3 py-1.5 text-xs font-bold text-white">{pkg.badge}</span>
                 )}
+                <span className="rounded-full bg-teal/15 px-3 py-1.5 text-xs font-bold text-emerald-900">{pkg.duration}</span>
+                {pkg.people && <span className="rounded-full bg-sand px-3 py-1.5 text-xs font-bold text-ocean">{pkg.people}</span>}
               </div>
-            </div>
+              <h1 className="mt-3 text-balance font-heading text-[clamp(1.6rem,3.6vw,2.6rem)] font-black leading-[1.12] tracking-tight text-charcoal">{pkg.title}</h1>
 
+              {Number(pkg.rating) > 0 && (
+                <p className="mt-2.5 flex items-center gap-2 text-sm font-medium text-charcoal/75">
+                  <Star size={16} className="fill-amber text-amber" aria-hidden />
+                  <span>
+                    Rated {pkg.rating}
+                    {Number(pkg.review_count) > 0 && ` (${pkg.review_count.toLocaleString('en-IN')} reviews)`}
+                  </span>
+                </p>
+              )}
+
+              {(pkg.overview_description || pkg.description) && (
+                <ReadMore collapsed="5.6rem" className="mt-4">
+                  <p className="max-w-3xl text-pretty text-[1.02rem] leading-relaxed text-charcoal/75">{pkg.overview_description || pkg.description}</p>
+                </ReadMore>
+              )}
+            </header>
 
             {/* Quick Info & Highlights */}
             <div>

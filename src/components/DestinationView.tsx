@@ -7,6 +7,8 @@ import PlaceholderImage from "@/components/PlaceholderImage";
 import DestinationTabs from "@/components/DestinationTabs";
 import EnquirySidebar from "@/components/EnquirySidebar";
 import RichContent from "@/components/RichContent";
+import ReadMore from "@/components/ReadMore";
+import DestinationWeather from "@/components/DestinationWeather";
 import { defaultDestination, type DestinationSlug } from "@/lib/destinations";
 import { waMessages, waUrl } from "@/lib/whatsapp";
 import { getSiteSettings } from "@/lib/settings";
@@ -66,7 +68,17 @@ export default async function DestinationView({ slug }: { slug: DestinationSlug 
       .order("created_at", { ascending: false });
     dbPackages = data
       ? sortByDisplayOrder(
-          data.filter((p: any) => (Array.isArray(p.stay_plan) && p.stay_plan.includes(slug)) || (flag && p[`show_in_${flag}`]))
+          data.filter((p: any) => {
+            const text = (v: unknown) => String(v || "").toLowerCase().replace(/[^a-z]/g, "");
+            const me = text(dest.name);
+            const tags = [...(p.destination_tags || []), ...(p.highlights || [])].map(text);
+            return (
+              (Array.isArray(p.stay_plan) && p.stay_plan.includes(slug)) ||
+              (flag && p[`show_in_${flag}`]) ||
+              tags.some((t: string) => t && (t === me || t.includes(me) || me.includes(t))) ||
+              text(p.title).includes(me)
+            );
+          })
         )
       : null;
   }
@@ -132,7 +144,7 @@ export default async function DestinationView({ slug }: { slug: DestinationSlug 
 
       {row.content && (
         <ScrollReveal direction="up">
-          <RichContent html={row.content} className="mb-10" />
+          <ReadMore collapsed="16rem" className="mb-10"><RichContent html={row.content} /></ReadMore>
         </ScrollReveal>
       )}
 
@@ -242,7 +254,7 @@ export default async function DestinationView({ slug }: { slug: DestinationSlug 
               Explore <span className="text-sunset">{dest.name}</span>
             </h1>
             <p className="text-base sm:text-lg text-white/80 max-w-2xl mx-auto leading-relaxed font-medium drop-shadow-sm">
-              {dest.description}
+              <ReadMore light collapsed="4.8rem" className="[&_button]:mx-auto"><span className="block">{dest.description}</span></ReadMore>
             </p>
           </ScrollReveal>
         </div>
@@ -266,6 +278,8 @@ export default async function DestinationView({ slug }: { slug: DestinationSlug 
           </div>
         </div>
       </div>
+
+      <DestinationWeather slug={slug} name={dest.name} />
 
       {/* Overview inline + tabs (Packages / Hotels), with sticky enquiry sidebar */}
       <EnquirySidebar context={dest.name}>

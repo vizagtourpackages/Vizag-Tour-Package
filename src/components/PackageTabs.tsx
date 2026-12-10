@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { Check, X, MapPin, Clock } from 'lucide-react'
+import ReadMore from '@/components/ReadMore'
 
 // SAFELIST FOR RICH TEXT EDITOR DYNAMIC CLASSES:
 // grid grid-cols-2 grid-cols-3 grid-cols-4 md:grid-cols-4 gap-4 my-6
@@ -15,7 +16,7 @@ export default function PackageTabs({ pkg }: { pkg: any }) {
 
   // Sort itinerary days and stops
   const itineraryDays = pkg.package_itinerary_days?.sort((a: any, b: any) => a.day_number - b.day_number) || []
-  
+
 
   return (
     <div className="mt-12">
@@ -25,8 +26,8 @@ export default function PackageTabs({ pkg }: { pkg: any }) {
           <button
             onClick={() => setActiveTab('itinerary')}
             className={`px-6 py-2.5 sm:px-8 sm:py-3 text-sm sm:text-base font-bold whitespace-nowrap rounded-full transition-all duration-300 ${
-              activeTab === 'itinerary' 
-                ? 'bg-white text-teal shadow-sm' 
+              activeTab === 'itinerary'
+                ? 'bg-white text-teal shadow-sm'
                 : 'text-charcoal/60 hover:text-charcoal hover:bg-white/50'
             }`}
           >
@@ -35,8 +36,8 @@ export default function PackageTabs({ pkg }: { pkg: any }) {
           <button
             onClick={() => setActiveTab('summary')}
             className={`px-6 py-2.5 sm:px-8 sm:py-3 text-sm sm:text-base font-bold whitespace-nowrap rounded-full transition-all duration-300 ${
-              activeTab === 'summary' 
-                ? 'bg-white text-teal shadow-sm' 
+              activeTab === 'summary'
+                ? 'bg-white text-teal shadow-sm'
                 : 'text-charcoal/60 hover:text-charcoal hover:bg-white/50'
             }`}
           >
@@ -45,8 +46,8 @@ export default function PackageTabs({ pkg }: { pkg: any }) {
           <button
             onClick={() => setActiveTab('overview')}
             className={`px-6 py-2.5 sm:px-8 sm:py-3 text-sm sm:text-base font-bold whitespace-nowrap rounded-full transition-all duration-300 ${
-              activeTab === 'overview' 
-                ? 'bg-white text-teal shadow-sm' 
+              activeTab === 'overview'
+                ? 'bg-white text-teal shadow-sm'
                 : 'text-charcoal/60 hover:text-charcoal hover:bg-white/50'
             }`}
           >
@@ -61,10 +62,9 @@ export default function PackageTabs({ pkg }: { pkg: any }) {
         {activeTab === 'overview' && (
           <div className="space-y-10 animate-fade-in">
             {pkg.full_overview_content ? (
-              <div 
-                className="prose prose-lg prose-charcoal max-w-none text-charcoal/80 leading-relaxed"
-                dangerouslySetInnerHTML={{ __html: pkg.full_overview_content }}
-              />
+              <ReadMore collapsed="22rem">
+                <div className="rich-content" dangerouslySetInnerHTML={{ __html: pkg.full_overview_content }} />
+              </ReadMore>
             ) : (
               <div className="prose prose-lg prose-charcoal max-w-none">
                 <p className="text-charcoal/80 leading-relaxed">{pkg.overview_description || pkg.description}</p>
@@ -177,12 +177,12 @@ export default function PackageTabs({ pkg }: { pkg: any }) {
                   const stops = day.package_itinerary_stops?.sort((a: any, b: any) => a.display_order - b.display_order) || []
                   const isExpanded = expandedDays[day.id] || false;
                   const visibleStops = isExpanded ? stops : stops.slice(0, 3);
-                  
+
                   return (
                     <div key={day.id} className="relative pl-8 md:pl-12">
                       {/* Timeline Dot */}
                       <div className="absolute -left-[9px] top-1 w-4 h-4 rounded-full bg-teal shadow-[0_0_0_4px_white]" />
-                      
+
                       {/* Day Header */}
                       <div className="mb-6">
                         <span className="inline-block px-3 py-1 bg-teal/10 text-teal text-xs font-bold rounded-full mb-2 border border-teal/20 uppercase tracking-widest">
@@ -192,7 +192,7 @@ export default function PackageTabs({ pkg }: { pkg: any }) {
                           {day.day_summary_headline}
                         </h3>
                       </div>
-                      
+
                       {/* Stops */}
                       {stops.length > 0 && (
                         <div className="space-y-4">
@@ -204,7 +204,7 @@ export default function PackageTabs({ pkg }: { pkg: any }) {
                               )}
                             </div>
                           ))}
-                          
+
                           {stops.length > 3 && !isExpanded && (
                             <button
                               onClick={() => setExpandedDays(prev => ({ ...prev, [day.id]: true }))}

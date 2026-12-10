@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { siteInfo } from "@/data/siteInfo";
 import Navbar from "@/components/Navbar";
+import BusinessSchema from "@/components/BusinessSchema";
 import Footer from "@/components/Footer";
 import LatestUpdatesSection from "@/components/LatestUpdatesSection";
 import LatestUpdatesWrapper from "@/components/LatestUpdatesWrapper";
@@ -34,6 +35,7 @@ export default async function PublicLayout({
     <BookingProvider>
       <SmoothScroll>
         <div className="site-theme flex flex-1 flex-col">
+          <BusinessSchema />
           <Navbar />
           {/* overflow-x-clip (not hidden) so sticky sidebars inside still stick */}
           <main className="flex-1 pt-[calc(72px+env(safe-area-inset-top))] overflow-x-clip">{children}</main>
