@@ -91,7 +91,7 @@ export default function PlacesClient({ places, firstId }: { places: any[]; first
       {/* closing CTA */}
       <div className="mt-20 rounded-[32px] bg-sand px-6 py-12 text-center sm:px-12">
         <h2 className="font-heading text-[clamp(1.8rem,4vw,2.8rem)] leading-[1.1] text-ocean">
-          See them all <span className="italic text-coral">in a day.</span>
+          See them all <span className="text-coral">in a day.</span>
         </h2>
         <p className="mx-auto mt-3 max-w-lg text-charcoal/65">Book a local sightseeing package or a private cab and cover your favourite spots at your own pace.</p>
         <div className="mt-7 flex flex-wrap justify-center gap-3">

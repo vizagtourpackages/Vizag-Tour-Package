@@ -47,7 +47,7 @@ export default async function AboutPage() {
           <div>
             <p className="kicker mb-5">About us</p>
             <h1 className="font-heading text-[clamp(2.4rem,6vw,4.6rem)] leading-[1.04] text-ocean">
-              A local team that <span className="italic text-coral">loves</span> Vizag.
+              A local team that <span className="text-coral">loves</span> Vizag.
             </h1>
             <p className="mt-5 max-w-xl text-[1.05rem] leading-relaxed text-charcoal/70">
               We help travellers explore the City of Destiny and beyond — from beach days and temple trails to misty Araku mornings — with honest prices and people you can rely on.
@@ -82,7 +82,7 @@ export default async function AboutPage() {
           <Reveal>
             <p className="kicker mb-4">Our story</p>
             <h2 className="font-heading text-[clamp(1.9rem,4vw,3rem)] leading-[1.1] text-ocean">
-              Trips planned like we&apos;d plan <span className="italic text-coral">our own.</span>
+              Trips planned like we&apos;d plan <span className="text-coral">our own.</span>
             </h2>
             <div className="mt-6 space-y-4 text-[1.02rem] leading-relaxed text-charcoal/70">
               <p>
@@ -166,7 +166,7 @@ export default async function AboutPage() {
           <div className="relative mx-auto max-w-2xl">
             <p className="kicker !text-amber mb-4 justify-center">Let&apos;s talk</p>
             <h2 className="font-heading text-[clamp(1.9rem,4.5vw,3.2rem)] leading-[1.08]">
-              Ready to experience <span className="italic text-sunset">the difference?</span>
+              Ready to experience <span className="text-sunset">the difference?</span>
             </h2>
             <p className="mx-auto mt-4 max-w-lg text-white/70">Tell us about your trip and we&apos;ll plan it with you.</p>
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">

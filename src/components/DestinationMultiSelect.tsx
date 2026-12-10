@@ -44,11 +44,11 @@ export default function DestinationMultiSelect({
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="listbox"
         aria-expanded={open}
-        className="flex w-full items-center gap-3 rounded-2xl bg-sand/60 px-4 py-3 text-left transition-colors hover:bg-sand focus-visible:bg-sand"
+        className="flex w-full items-center gap-3 rounded-2xl bg-sand/60 px-4 py-3 text-left transition-colors hover:bg-sand focus-visible:bg-sand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral/50"
       >
         <MapPin size={18} className="shrink-0 text-coral" />
         <span className="min-w-0 flex-1">
-          <span className="block text-[0.64rem] font-bold uppercase tracking-wider text-charcoal/45">{label}</span>
+          <span className="block text-[0.64rem] font-bold uppercase tracking-wider text-charcoal/65">{label}</span>
           <span className="block truncate text-base font-semibold text-ocean">{summary}</span>
         </span>
         <ChevronDown size={18} className={`shrink-0 text-ocean/45 transition-transform duration-200 ${open ? "rotate-180" : ""}`} />

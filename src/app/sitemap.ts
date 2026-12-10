@@ -27,7 +27,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
   };
 
-  const [packages, hotels, posts, guides, places, events, devotional] = await Promise.all([
+  const [packages, hotels, posts, guides, places, events, devotional, news] = await Promise.all([
     rows("tour_packages", "slug, updated_at"),
     rows("hotels_resorts", "slug, updated_at"),
     rows("blog_posts", "slug, updated_at, published_at, noindex", (q) => q.or(`published_at.is.null,published_at.lte.${nowIso}`)),
@@ -35,6 +35,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     rows("places_to_visit", "id, updated_at"),
     rows("upcoming_events", "slug, id, updated_at"),
     rows("top_destinations", "id, updated_at"),
+    rows("latest_updates_offers", "slug, created_at", (q) => q.eq("type", "News").not("slug", "is", null)),
   ]);
 
   const stat = (path: string, priority: number, changeFrequency: Entry["changeFrequency"] = "weekly"): Entry => ({ url: absoluteUrl(path), changeFrequency, priority });
@@ -49,6 +50,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     stat("/blog", 0.8, "daily"),
     stat("/travel-guides", 0.6),
     stat("/top-tourist-places", 0.7),
+    stat("/devotional", 0.7),
+    stat("/news", 0.6),
     stat("/araku-valley", 0.7),
     stat("/lambasingi", 0.7),
     stat("/vanjangi", 0.7),
@@ -63,6 +66,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...guides.flatMap((g) => dyn("/travel-guides", safe(g.slug) || safe(g.id), g.updated_at, 0.5, "monthly")),
     ...places.flatMap((p) => dyn("/top-tourist-places", safe(p.id), p.updated_at, 0.5, "monthly")),
     ...events.flatMap((e) => dyn("/events", safe(e.slug) || safe(e.id), e.updated_at, 0.4, "monthly")),
+    ...news.flatMap((n) => dyn("/news", safe(n.slug), n.created_at, 0.5, "monthly")),
     ...devotional.flatMap((d) => dyn("/devotional", safe(d.id), d.updated_at, 0.5, "monthly")),
   ];
 

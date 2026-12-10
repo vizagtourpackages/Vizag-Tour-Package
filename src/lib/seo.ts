@@ -4,7 +4,7 @@ import { createPublicClient } from "@/lib/supabase/public";
 export type PageSeoKey =
   | "home" | "tour-packages" | "hotels-and-resorts" | "travels" | "araku-valley" | "vanjangi"
   | "lambasingi" | "maredumilli" | "itinerary" | "about" | "contact"
-  | "top-tourist-places" | "travel-guides" | "blog" | "how-it-works";
+  | "devotional" | "top-tourist-places" | "travel-guides" | "blog" | "how-it-works";
 
 export const PAGE_SEO: Record<PageSeoKey, { path: string; name: string; title: string; keywords: string; description: string }> = {
   home: {
@@ -72,6 +72,12 @@ export const PAGE_SEO: Record<PageSeoKey, { path: string; name: string; title: s
     title: "Contact Us – Book the Best Budget Vizag Tour Packages",
     keywords: "Contact Vizag Tours and Travels, Vizag Travels Contact Number, Contact Vizag travel agency for Araku trips",
     description: "Planning your next holiday or sightseeing trip? Get in touch with our Vizag Tours and Travels team for affordable tour packages, vehicle rentals and hotel bookings.",
+  },
+  devotional: {
+    path: "/devotional", name: "Devotional Tours",
+    title: "Devotional Tour Packages from Vizag | Simhachalam & Temple Trips",
+    keywords: "devotional tour packages from vizag, simhachalam temple tour, pilgrimage tours visakhapatnam, temple trips from vizag",
+    description: "Book devotional tours from Vizag to Simhachalam and nearby temples with comfortable cars, experienced drivers and darshan-friendly itineraries.",
   },
   // pages that were not in the supplied list, written in the same local-search style
   "top-tourist-places": {

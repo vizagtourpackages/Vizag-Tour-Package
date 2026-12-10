@@ -40,7 +40,7 @@ export default async function ComparisonTable() {
               <div className="relative">
                 <p className="kicker !text-amber mb-5">Our promise</p>
                 <h3 className="font-heading text-[clamp(1.9rem,3.4vw,2.7rem)] leading-[1.1]">
-                  Fixed fares. Verified drivers. <span className="italic text-sunset">Zero surprises.</span>
+                  Fixed fares. Verified drivers. <span className="text-sunset">Zero surprises.</span>
                 </h3>
                 <p className="mt-5 max-w-sm text-[0.98rem] leading-relaxed text-white/70">
                   Every trip is priced upfront and driven by someone who knows the ghat roads — so the only thing you plan for is the view.

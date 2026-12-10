@@ -50,7 +50,7 @@ export function SplitWords({
       {words.map((w, i) => (
         <span key={i} className="inline-block overflow-hidden align-bottom pb-[0.14em] -mb-[0.14em]" aria-hidden>
           <motion.span
-            className={`inline-block ${accent.includes(w) ? (light ? "italic text-amber" : "italic text-coral") : ""}`}
+            className={`inline-block ${accent.includes(w) ? (light ? "text-amber" : "text-coral") : ""}`}
             initial={{ y: "110%", rotate: 3 }}
             whileInView={{ y: 0, rotate: 0 }}
             viewport={{ once: true }}

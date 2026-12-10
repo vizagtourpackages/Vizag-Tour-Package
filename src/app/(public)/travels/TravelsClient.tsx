@@ -68,7 +68,8 @@ export default function TravelsClient({
     }
   }, [searchParams, vehicles, openBooking]);
 
-  const filtered = useMemo(() => vehicles.filter((v) => CAPACITY[cap].test(v.pax)), [vehicles, cap]);
+  // seats are stored as text such as "6+1": the first number is the passenger capacity
+  const filtered = useMemo(() => vehicles.filter((v) => CAPACITY[cap].test(parseInt(String(v.pax), 10) || 0)), [vehicles, cap]);
   const trust = trustPoints.length > 0 ? trustPoints : FALLBACK_TRUST;
   const heroVehicles = vehicles.filter((v) => v.image).slice(0, 3);
   const lowest = vehicles.length ? vehicles.map((v) => parseInt(String(v.pricePerKm).replace(/\D/g, "")) || 0).filter(Boolean).sort((a, b) => a - b)[0] : 0;
@@ -88,7 +89,7 @@ export default function TravelsClient({
               Cabs &amp; travels
             </motion.p>
             <h1 className="font-heading text-[clamp(2.4rem,6vw,4.6rem)] leading-[1.04] text-ocean">
-              Ride Vizag the <span className="italic text-coral">easy</span> way.
+              Ride Vizag the <span className="text-coral">easy</span> way.
             </h1>
             <p className="mt-5 max-w-xl text-[1.05rem] leading-relaxed text-charcoal/70">
               From airport pickups to Araku day trips — clean AC vehicles, verified drivers and fares fixed upfront. Pick a vehicle, tell us your route, and we handle the rest.
@@ -188,7 +189,7 @@ export default function TravelsClient({
           {TRIPS.map(({ icon: Icon, title, text, ask }, i) => (
             <Reveal key={title} delay={i * 0.06}>
               <a
-                href={wa(`Hi! I need ${ask}. Could you share the available vehicles and a fixed quote?`)}
+                href={wa(waMessages.trip(ask))}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="group flex h-full flex-col rounded-[26px] border border-ocean/8 bg-white p-6 shadow-card transition-[transform,box-shadow] duration-300 hover:-translate-y-1.5 hover:shadow-card-hover"
@@ -215,7 +216,7 @@ export default function TravelsClient({
             <div>
               <p className="kicker !text-amber mb-4">Why ride with us</p>
               <h2 className="font-heading text-[clamp(1.9rem,4vw,3rem)] leading-[1.08]">
-                Travel that feels <span className="italic text-sunset">taken care of</span>.
+                Travel that feels <span className="text-sunset">taken care of</span>.
               </h2>
               <p className="mt-4 max-w-md text-white/70">The little things — a clean car, a driver who knows the ghats, a price that never changes — are what make a trip feel easy.</p>
             </div>
@@ -262,7 +263,7 @@ export default function TravelsClient({
       <section className="container-max px-4 pt-20 sm:px-6 lg:px-8">
         <div className="rounded-[32px] bg-sand px-6 py-12 text-center sm:px-12">
           <h2 className="font-heading text-[clamp(1.8rem,4vw,2.8rem)] leading-[1.1] text-ocean">
-            Not sure which vehicle? <span className="italic text-coral">We&apos;ll help.</span>
+            Not sure which vehicle? <span className="text-coral">We&apos;ll help.</span>
           </h2>
           <p className="mx-auto mt-3 max-w-lg text-charcoal/65">Tell us your group size, dates and route — we&apos;ll suggest the right vehicle and a fixed fare.</p>
           <div className="mt-7 flex flex-wrap justify-center gap-3">

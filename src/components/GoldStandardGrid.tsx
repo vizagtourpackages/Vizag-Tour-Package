@@ -72,12 +72,7 @@ export default function GoldStandardGrid() {
       <div className="absolute bottom-0 right-0 w-[400px] h-[400px] blob text-coral/5 rounded-full" />
 
       <div className="container-max relative z-10">
-        <div className="text-center mb-16 flex flex-col items-center">
-          <ScrollReveal delay={0}>
-            <span className="inline-block badge border border-charcoal/10 text-charcoal/70 bg-white mb-8 tracking-widest px-4 py-1.5 shadow-sm">
-              🌟 THE VIZAG TOUR PACKAGES GOLD STANDARD
-            </span>
-          </ScrollReveal>
+        <div className="text-center mb-10 flex flex-col items-center">
           <ScrollReveal delay={0.1}>
             <h2 className="text-3xl sm:text-3xl lg:text-5xl font-heading font-bold text-charcoal mb-6 leading-[1.1] tracking-tight">
               10 Reasons to Choose Us for <span className="text-coral">Your Vizag Trip</span>

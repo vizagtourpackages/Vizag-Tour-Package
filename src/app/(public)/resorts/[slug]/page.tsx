@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, Check, MapPin, Snowflake, Star, Sun, Utensils } from "lucide-react";
 import { createPublicClient as createClient } from "@/lib/supabase/public";
 import RichContent from "@/components/RichContent";
-import { EnquiryForm } from "@/components/EnquirySidebar";
 import ResortGallery from "@/components/ResortGallery";
 import HotelCard from "@/components/HotelCard";
 import ResortBookingButton from "@/components/ResortBookingButton";
@@ -137,14 +136,6 @@ export default async function ResortDetailPage({ params }: { params: Promise<{ s
       </div>
       <div className="space-y-3 p-5 sm:p-6">
         <ResortBookingButton hotel={bookingHotel} />
-        <a
-          href={waUrl(waMessages.hotel(hotel.name), contact.whatsapp)}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex min-h-[3rem] items-center justify-center gap-2 rounded-full border border-[#25d366]/40 text-sm font-semibold text-[#128c4a] transition-colors hover:bg-[#25d366]/10"
-        >
-          Ask on WhatsApp
-        </a>
         <p className="pt-1 text-center text-xs text-charcoal/50">
           By booking you agree to our <TermsButton category="resorts" className="cursor-pointer font-medium text-coral hover:underline" />
         </p>
@@ -291,31 +282,12 @@ export default async function ResortDetailPage({ params }: { params: Promise<{ s
             </Reveal>
           )}
 
-          {/* Questions (below xl; on wide screens the form sits in the sidebar) */}
-          <section className="xl:hidden">
-            <div className="overflow-hidden rounded-[28px] border border-ocean/8 bg-white shadow-card">
-              <div className="bg-sunset px-6 py-5 text-white">
-                <h2 className="font-heading text-[1.35rem] leading-tight">Questions about {hotel.name}?</h2>
-              </div>
-              <div className="p-5 sm:p-6">
-                <EnquiryForm context={hotel.name} />
-              </div>
-            </div>
-          </section>
         </div>
 
         {/* Sticky sidebar (wide screens) */}
         <aside className="hidden xl:block">
           <div className="sticky top-24 space-y-5">
             {bookCard}
-            <div className="overflow-hidden rounded-[28px] border border-ocean/8 bg-white shadow-card">
-              <div className="px-6 pt-5">
-                <h3 className="font-heading text-[1.2rem] text-ocean">Have a question?</h3>
-              </div>
-              <div className="thin-scroll max-h-[50vh] overflow-y-auto p-5 pt-4">
-                <EnquiryForm context={hotel.name} compact />
-              </div>
-            </div>
           </div>
         </aside>
       </div>

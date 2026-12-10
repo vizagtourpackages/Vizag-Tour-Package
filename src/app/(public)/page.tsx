@@ -1,4 +1,6 @@
 import { pageMetadata } from "@/lib/seo";
+import { mapNewsOffer } from "@/lib/news";
+import { sortByDisplayOrder } from "@/lib/content";
 import Link from "next/link";
 import { ArrowRight, Plane, MapPin, Building, Mountain, Users } from "lucide-react";
 import HeroSection from "@/components/HeroSection";
@@ -224,29 +226,9 @@ export default async function Home() {
     }))
     : [];
 
-  const displayPromotions = dbNewsOffers?.filter(item => item.type === 'Offer').map(item => ({
-    id: item.id,
-    type: item.type,
-    title: item.title,
-    description: item.description,
-    badgeText: item.badge_text,
-    date: item.date,
-    imageUrl: item.image_url,
-    linkText: item.link_text,
-    href: item.href
-  })) || [];
+  const displayPromotions = sortByDisplayOrder(dbNewsOffers || []).filter((item: any) => item.type !== 'News').map(mapNewsOffer);
 
-  const displayNews = dbNewsOffers?.filter(item => item.type === 'News').map(item => ({
-    id: item.id,
-    type: item.type,
-    title: item.title,
-    description: item.description,
-    badgeText: item.badge_text,
-    date: item.date,
-    imageUrl: item.image_url,
-    linkText: item.link_text,
-    href: item.href
-  })) || [];
+  const displayNews = sortByDisplayOrder(dbNewsOffers || []).filter((item: any) => item.type === 'News').map(mapNewsOffer);
 
   // Hero collage (admin → Settings → Home hero): chosen package first, then two images with their own links.
   const { hero } = await getSiteSettings();
@@ -305,7 +287,7 @@ export default async function Home() {
             </ScrollCarousel>
           </ScrollReveal>
           <ScrollReveal delay={0.3}>
-            <div className="mt-16 text-center">
+            <div className="mt-8 text-center">
               <Link href="/tour-packages" className="btn-secondary">
                 View All Packages <ArrowRight size={18} />
               </Link>
@@ -368,7 +350,7 @@ export default async function Home() {
             </ScrollCarousel>
           </ScrollReveal>
           <ScrollReveal delay={0.3}>
-            <div className="mt-16 text-center">
+            <div className="mt-8 text-center">
               <Link href="/hotels-and-resorts" className="btn-secondary">
                 View All Hotels <ArrowRight size={18} />
               </Link>
@@ -398,7 +380,7 @@ export default async function Home() {
             </ScrollCarousel>
           </ScrollReveal>
           <ScrollReveal delay={0.3}>
-            <div className="mt-16 text-center">
+            <div className="mt-8 text-center">
               <Link href="/araku-valley" className="btn-secondary">
                 View Hill Station Packages <ArrowRight size={18} />
               </Link>
@@ -425,7 +407,7 @@ export default async function Home() {
             </ScrollCarousel>
           </ScrollReveal>
           <ScrollReveal delay={0.3}>
-            <div className="mt-16 text-center">
+            <div className="mt-8 text-center">
               <Link href="/top-tourist-places" className="btn-secondary">
                 View All Places <ArrowRight size={18} />
               </Link>

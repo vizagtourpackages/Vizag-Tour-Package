@@ -86,7 +86,7 @@ export default function HowItWorksClient() {
             How it works
           </motion.p>
           <h1 className="font-heading text-[clamp(2.3rem,6vw,4.3rem)] leading-[1.05] text-ocean">
-            From first message to a <span className="italic text-coral">smooth trip</span>.
+            From first message to a <span className="text-coral">smooth trip</span>.
           </h1>
           <p className="mx-auto mt-5 max-w-xl text-[1.05rem] leading-relaxed text-charcoal/70">
             Booking shouldn&apos;t feel like work. Choose how you&apos;d like to travel and see exactly what happens at every step.
@@ -204,7 +204,7 @@ export default function HowItWorksClient() {
       {/* ---------- Closing CTA ---------- */}
       <section className="container-max px-4 pt-16 text-center sm:px-6">
         <h2 className="font-heading text-[clamp(1.8rem,4vw,2.8rem)] leading-[1.1] text-ocean">
-          Ready to start? <span className="italic text-coral">Say hello.</span>
+          Ready to start? <span className="text-coral">Say hello.</span>
         </h2>
         <p className="mx-auto mt-3 max-w-md text-charcoal/65">Message us on WhatsApp and we&apos;ll take it from there.</p>
         <a href={wa(waMessages.general)} target="_blank" rel="noopener noreferrer" className="btn-coral mt-7 !px-9 !py-4">

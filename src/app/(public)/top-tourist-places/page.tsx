@@ -35,7 +35,7 @@ export default async function VizagSightseeingPage({ searchParams }: { searchPar
         <div className="relative mx-auto max-w-3xl px-5 pb-10 pt-12 text-center sm:px-8 lg:pt-16">
           <p className="kicker mb-5">Vizag sightseeing</p>
           <h1 className="font-heading text-[clamp(2.3rem,6vw,4.3rem)] leading-[1.05] text-ocean">
-            Top tourist places in <span className="italic text-coral">Visakhapatnam</span>
+            Top tourist places in <span className="text-coral">Visakhapatnam</span>
           </h1>
           <p className="mx-auto mt-5 max-w-xl text-[1.05rem] leading-relaxed text-charcoal/70">
             Beaches, viewpoints, museums, temples and hidden corners — everything worth seeing in and around the City of Destiny.

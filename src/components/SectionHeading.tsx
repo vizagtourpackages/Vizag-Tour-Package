@@ -23,14 +23,14 @@ export default function SectionHeading({
   const accentWords = accent ?? [words[words.length - 1]];
 
   return (
-    <div className={`mb-10 sm:mb-14 w-full ${centered ? "text-center flex flex-col items-center" : ""}`}>
+    <div className={`mb-7 sm:mb-9 w-full ${centered ? "text-center flex flex-col items-center" : ""}`}>
       {kicker && (
         <Reveal>
           <p className={`kicker mb-4 ${light ? "!text-amber" : ""}`}>{kicker}</p>
         </Reveal>
       )}
       <h2
-        className={`font-heading text-[clamp(1.45rem,5.2vw,3.2rem)] leading-[1.1] max-w-4xl ${
+        className={`text-balance font-heading text-[clamp(1.4rem,5vw,2.9rem)] leading-[1.12] max-w-4xl lg:max-w-none lg:text-[clamp(1.7rem,2.6vw,2.7rem)] ${
           light ? "text-white" : "text-ocean"
         }`}
       >

@@ -51,7 +51,7 @@ export default async function BlogIndexPage({ searchParams }: { searchParams: Pr
         <div className="relative mx-auto max-w-3xl px-5 pb-8 pt-12 text-center sm:px-8 lg:pt-16">
           <p className="kicker mb-5">The blog</p>
           <h1 className="font-heading text-[clamp(2.1rem,6vw,4.2rem)] leading-[1.05] text-ocean">
-            Stories &amp; tips for <span className="italic text-coral">your trip</span>
+            Stories &amp; tips for <span className="text-coral">your trip</span>
           </h1>
           <p className="mx-auto mt-5 max-w-xl text-[1.05rem] leading-relaxed text-charcoal/70">
             Itineraries, local know-how and planning advice for Vizag, Araku Valley, Lambasingi and Vanjangi.

@@ -5,6 +5,7 @@ import HotelCard from '@/components/HotelCard';
 import { SlidersHorizontal } from 'lucide-react';
 import FilterSheet, { FilterGroup, OptionPill } from '@/components/FilterSheet';
 import { AREAS, DEFAULT_AREA, normalizeArea, areaLabel, type AreaId } from '@/lib/areas';
+import { waMessages } from '@/lib/whatsapp';
 import { useSite } from '@/components/SiteProvider';
 import { HOTEL_CATEGORIES, categoryKey } from '@/lib/content';
 
@@ -160,7 +161,7 @@ export default function ResortListClient({ initialHotels }: { initialHotels: any
           <div className="text-center py-16 px-6 bg-white rounded-[24px] border border-[#E8DDD4] shadow-sm">
             <h3 className="text-xl font-bold text-[#332A20] mb-2">Stays in {areaLabel(area)} are coming soon</h3>
             <p className="text-[#6B5744]">Message us and we will arrange a stay for you.</p>
-            <a href={wa(`Hi! I'm looking for a stay in ${areaLabel(area)}. Please share the options and prices.`)} target="_blank" rel="noopener noreferrer" className="btn-coral mt-6">
+            <a href={wa(waMessages.stay(areaLabel(area)))} target="_blank" rel="noopener noreferrer" className="btn-coral mt-6">
               Ask on WhatsApp
             </a>
           </div>

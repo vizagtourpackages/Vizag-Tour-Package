@@ -2,8 +2,8 @@
 export const AREAS = [
   { id: "vizag", label: "Vizag" },
   { id: "araku-valley", label: "Araku Valley" },
-  { id: "lambasingi", label: "Lambasingi" },
   { id: "vanjangi", label: "Vanjangi" },
+  { id: "lambasingi", label: "Lambasingi" },
   { id: "maredumilli", label: "Maredumilli" },
 ] as const;
 

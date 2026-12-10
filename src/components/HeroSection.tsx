@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { CalendarDays, Star, Users } from "lucide-react";
+import { CalendarDays, Minus, Plus, Star, Users } from "lucide-react";
 import { siteInfo, stats } from "@/data/siteInfo";
 import CountUp from "./CountUp";
 import MobileTrustBanner from "./MobileTrustBanner";
@@ -84,7 +84,7 @@ export default function HeroSection({ tiles = [] }: { tiles?: HeroTile[] }) {
                   initial={{ y: "115%" }}
                   animate={{ y: 0 }}
                   transition={{ duration: 1, delay: 0.15 + k * 0.1, ease }}
-                  className={`inline-block pr-[0.22em] ${k === leadWords.length - 1 ? "italic text-coral" : ""}`}
+                  className={`inline-block pr-[0.22em] ${k === leadWords.length - 1 ? "text-coral" : ""}`}
                 >
                   {w}
                 </motion.span>
@@ -109,8 +109,7 @@ export default function HeroSection({ tiles = [] }: { tiles?: HeroTile[] }) {
             transition={{ delay: 0.7, duration: 0.8, ease }}
             className="mt-6 max-w-xl text-[1.04rem] leading-relaxed text-charcoal/70"
           >
-            Beach sightseeing, Araku Valley hill tours, hotels, airport transfers and custom holidays —
-            planned by a local team, with fixed prices and drivers you can trust.
+            Discover the best Vizag Tour Packages with Araku Eco Stays &amp; Travels! Explore beautiful beaches, breathtaking Araku Valley Hills. We offer trusted Vizag Travels, affordable Araku tour packages, easy Vizag hotel booking, airport transfers.
           </motion.p>
 
           {/* trip planner */}
@@ -137,20 +136,15 @@ export default function HeroSection({ tiles = [] }: { tiles?: HeroTile[] }) {
                   />
                 </span>
               </label>
-              <label className="flex items-center gap-3 rounded-2xl bg-sand/60 px-4 py-3 transition-colors focus-within:bg-sand">
-                <Users size={18} className="shrink-0 text-coral" />
+              <div className="flex items-center gap-2 rounded-2xl bg-sand/60 px-4 py-3 focus-within:bg-sand focus-within:ring-2 focus-within:ring-coral/40">
+                <Users size={18} className="shrink-0 text-coral" aria-hidden />
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[0.64rem] font-bold uppercase tracking-wider text-charcoal/45">Guests</span>
-                  <input
-                    type="number"
-                    min={1}
-                    max={40}
-                    value={guests}
-                    onChange={(e) => setGuests(Math.max(1, Number(e.target.value) || 1))}
-                    className="w-full bg-transparent text-base font-semibold text-ocean outline-none"
-                  />
+                  <label htmlFor="hero-guests" className="block text-[0.64rem] font-bold uppercase tracking-wider text-charcoal/65">Guests</label>
+                  <output id="hero-guests" aria-live="polite" className="block text-base font-semibold tabular-nums text-ocean">{guests}</output>
                 </span>
-              </label>
+                <button type="button" aria-label="Fewer guests" disabled={guests <= 1} onClick={() => setGuests((g) => Math.max(1, g - 1))} className="grid size-9 shrink-0 place-items-center rounded-full border border-ocean/15 bg-white text-ocean disabled:opacity-35 active:scale-90"><Minus size={16} aria-hidden /></button>
+                <button type="button" aria-label="More guests" disabled={guests >= 40} onClick={() => setGuests((g) => Math.min(40, g + 1))} className="grid size-9 shrink-0 place-items-center rounded-full border border-ocean/15 bg-white text-ocean disabled:opacity-35 active:scale-90"><Plus size={16} aria-hidden /></button>
+              </div>
             </div>
             <div className="mt-2 flex flex-col gap-2 sm:flex-row">
               <button type="submit" className="btn-coral group flex-1 !py-4">

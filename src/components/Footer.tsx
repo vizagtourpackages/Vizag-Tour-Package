@@ -5,6 +5,7 @@ import { waMessages, waUrl } from "@/lib/whatsapp";
 import TermsButton from "@/components/TermsButton";
 import { createPublicClient as createClient } from "@/lib/supabase/public";
 import { getSiteSettings } from "@/lib/settings";
+import { sortByDisplayOrder } from "@/lib/content";
 import { FaFacebookF, FaInstagram, FaLinkedinIn, FaYoutube } from "react-icons/fa";
 import { FaXTwitter } from "react-icons/fa6";
 
@@ -23,6 +24,7 @@ const destinations = [
   { label: "Lambasingi Hills", href: "/lambasingi" },
   { label: "Vanjangi Hills", href: "/vanjangi" },
   { label: "Maredumilli", href: "/maredumilli" },
+  { label: "Devotional Tours", href: "/devotional" },
   { label: "Top Tourist Places", href: "/top-tourist-places" },
 ];
 
@@ -56,24 +58,19 @@ export default async function Footer() {
 
   const { contact, socials } = await getSiteSettings();
 
-  // Popular packages (falls back to static links if none are tagged "popular")
+  // Popular packages: ones tagged "popular" first, then featured, then the rest in the admin's order
   const supabase = await createClient();
-  const { data: popular } = await supabase
+  const { data: pkgs } = await supabase
     .from("tour_packages")
-    .select("title, slug")
+    .select("title, slug, badge, show_on_home, display_order, created_at")
     .eq("is_published", true)
-    .ilike("badge", "%popular%")
-    .limit(5);
-
-  const popularLinks =
-    popular && popular.length > 0
-      ? popular.map((p) => ({ label: p.title, href: `/packages/${p.slug}` }))
-      : [
-          { label: "Vizag One Day Tour", href: "/tour-packages" },
-          { label: "Vizag Local Sightseeing", href: "/tour-packages" },
-          { label: "Vizag – Araku Package", href: "/tour-packages" },
-          { label: "Lambasingi Getaway", href: "/lambasingi" },
-        ];
+    .order("created_at", { ascending: false });
+  const ranked = sortByDisplayOrder(pkgs || [])
+    .filter((p: any) => p.slug)
+    .sort((a: any, b: any) => Number(/popular/i.test(b.badge || "")) - Number(/popular/i.test(a.badge || "")) || Number(!!b.show_on_home) - Number(!!a.show_on_home));
+  const popularLinks = ranked.length
+    ? ranked.slice(0, 6).map((p: any) => ({ label: p.title, href: `/packages/${p.slug}` }))
+    : [{ label: "All tour packages", href: "/tour-packages" }];
 
   const socialList = [
     { label: "Facebook", href: socials.facebook, Icon: FaFacebookF },
@@ -100,7 +97,7 @@ export default async function Footer() {
           <div className="max-w-2xl">
             <p className="kicker mb-4 !text-amber">Ready when you are</p>
             <p className="font-heading text-[clamp(2rem,5vw,3.6rem)] leading-[1.05] text-white">
-              Let&apos;s plan your next <span className="italic text-sunset">Vizag</span> escape.
+              Let&apos;s plan your next <span className="text-sunset">Vizag</span> escape.
             </p>
           </div>
           <div className="flex flex-wrap gap-3">

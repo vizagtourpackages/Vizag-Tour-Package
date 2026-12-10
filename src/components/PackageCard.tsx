@@ -82,7 +82,7 @@ export default function PackageCard({ pkg }: PackageCardProps) {
         )}
 
         <div className="mt-auto pt-6">
-        <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-4 border-t border-ocean/10 pt-5">
+        <div className="flex items-center justify-between gap-2 border-t border-ocean/10 pt-4">
           <div className="shrink-0">
             {discountPercent > 0 && (
               <p className="mb-1 flex items-center gap-1.5 whitespace-nowrap text-[0.7rem] font-semibold text-charcoal/45">
@@ -91,24 +91,24 @@ export default function PackageCard({ pkg }: PackageCardProps) {
               </p>
             )}
             <p className="text-[0.68rem] font-semibold uppercase tracking-wider text-charcoal/45">Starting from</p>
-            <p className="whitespace-nowrap font-heading text-[1.7rem] leading-none text-ocean">
+            <p className="whitespace-nowrap font-heading text-[1.4rem] leading-none text-ocean">
               <span className="text-base">₹</span>{pkg.price.toLocaleString("en-IN")}
               <span className="ml-1 font-sans text-[0.68rem] font-medium text-charcoal/50">/ {(pkg.priceLabel || "per couple").toLowerCase().replace(/^per\s+/, "")}</span>
             </p>
           </div>
-          <div className="ml-auto flex shrink-0 items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5">
             <a
               href={wa(waMessages.package(pkg.title))}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="WhatsApp enquiry"
-              className="grid h-11 w-11 place-items-center rounded-full bg-[#25d366]/15 text-[#128c4a] transition-colors duration-200 hover:bg-[#25d366] hover:text-white"
+              className="grid h-10 w-10 place-items-center rounded-full bg-[#25d366]/15 text-[#128c4a] transition-colors duration-200 hover:bg-[#25d366] hover:text-white"
             >
               <WaIcon />
             </a>
             <Link
               href={href}
-              className="group/b inline-flex items-center gap-2 rounded-full bg-ocean px-5 py-3 text-sm font-semibold text-white transition-[background-color,transform] duration-200 hover:bg-coral active:scale-[0.97]"
+              className="group/b inline-flex items-center gap-1.5 rounded-full bg-ocean px-3.5 py-2.5 text-[0.82rem] font-semibold text-white transition-[background-color,transform] duration-200 hover:bg-coral active:scale-[0.97]"
             >
               Details <Arrow className="transition-transform group-hover/b:translate-x-1" />
             </Link>

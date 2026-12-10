@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useBooking } from "@/components/booking/BookingContext";
 import { useSite } from "@/components/SiteProvider";
+import { waMessages } from "@/lib/whatsapp";
 import { journeyLabel, rupees, type FareRow } from "@/lib/fares";
 import type { Vehicle } from "@/data/vehicles";
 
@@ -19,6 +20,7 @@ export default function FareTable({ rows, vehicles }: { rows: FareRow[]; vehicle
   // only vehicles that have at least one price are worth choosing
   const priced = vehicles.filter((v) => rows.some((r) => r.prices[String(v.id)]));
 
+  const [showAll, setShowAll] = useState(false);
   const [vehicleId, setVehicleId] = useState(() => String(priced[0]?.id ?? ""));
   if (!rows.length || !priced.length) return null;
 
@@ -26,7 +28,7 @@ export default function FareTable({ rows, vehicles }: { rows: FareRow[]; vehicle
 
   return (
     <section aria-labelledby="fares-heading" className="mx-auto max-w-[960px] px-4 pt-6 pb-16 sm:px-6">
-      <h2 id="fares-heading" className="text-balance text-center font-heading text-[clamp(1.6rem,4.6vw,2.6rem)] leading-[1.12] text-ocean">
+      <h2 id="fares-heading" className="text-balance text-center font-heading text-[clamp(1.35rem,4.2vw,2.2rem)] leading-[1.12] text-ocean">
         Fares by journey
       </h2>
       <p className="mx-auto mt-3 max-w-xl text-pretty text-center text-[0.98rem] leading-relaxed text-charcoal/70">
@@ -35,7 +37,7 @@ export default function FareTable({ rows, vehicles }: { rows: FareRow[]; vehicle
 
       <fieldset className="mt-8">
         <legend className="mb-2.5 text-sm font-bold text-ocean">Vehicle</legend>
-        <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
+        <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [touch-action:pan-x] sm:mx-0 sm:flex-wrap sm:px-0">
           {priced.map((v) => {
             const on = String(v.id) === String(vehicle.id);
             return (
@@ -53,12 +55,12 @@ export default function FareTable({ rows, vehicles }: { rows: FareRow[]; vehicle
           <thead>
             <tr className="border-b border-ocean/12 bg-sand/60 text-sm text-ocean">
               <th scope="col" className="px-4 py-3 font-bold sm:px-6">Journey</th>
-              <th scope="col" className="px-2 py-3 text-right font-bold sm:px-4">Fare</th>
+              <th scope="col" className="px-2 py-3 text-right font-bold sm:px-4">Starting from</th>
               <th scope="col" className="px-4 py-3 sm:px-6"><span className="sr-only">Book</span></th>
             </tr>
           </thead>
           <tbody className="divide-y divide-ocean/10">
-            {rows.map((r) => {
+            {(showAll ? rows : rows.slice(0, 5)).map((r) => {
               const price = r.prices[String(vehicle.id)];
               const name = journeyLabel(r);
               return (
@@ -67,7 +69,7 @@ export default function FareTable({ rows, vehicles }: { rows: FareRow[]; vehicle
                     <span className="block text-pretty leading-snug">{name}</span>
                   </th>
                   <td className="whitespace-nowrap px-2 py-4 text-right tabular-nums sm:px-4">
-                    {price ? <span className="font-heading text-[1.25rem] text-ocean">{rupees(price)}</span> : <span className="text-sm text-charcoal/65">On request</span>}
+                    {price ? <span className="font-heading text-[1.05rem] text-ocean sm:text-[1.15rem]">{rupees(price)}</span> : <span className="text-sm text-charcoal/65">On request</span>}
                   </td>
                   <td className="w-px px-3 py-3 text-right sm:px-6">
                     {price ? (
@@ -81,7 +83,7 @@ export default function FareTable({ rows, vehicles }: { rows: FareRow[]; vehicle
                       </button>
                     ) : (
                       <a
-                        href={wa(`Hi! What is the fare for ${name} in a ${vehicle.model}?`)}
+                        href={wa(waMessages.fare(name, vehicle.model))}
                         target="_blank"
                         rel="noopener noreferrer"
                         aria-label={`Ask the fare on WhatsApp: ${name}, ${vehicle.model}`}
@@ -97,6 +99,13 @@ export default function FareTable({ rows, vehicles }: { rows: FareRow[]; vehicle
           </tbody>
         </table>
       </div>
+      {rows.length > 5 && (
+        <div className="mt-4 text-center">
+          <button type="button" aria-expanded={showAll} onClick={() => setShowAll((v) => !v)} className="min-h-11 rounded-full border border-ocean/25 px-6 text-sm font-semibold text-ocean hover:border-ocean/60">
+            {showAll ? "Show fewer journeys" : `Show ${rows.length - 5} more journeys`}
+          </button>
+        </div>
+      )}
       <p className="mt-3 text-center text-sm text-charcoal/65">Our team confirms the final fare for your dates before the trip.</p>
     </section>
   );

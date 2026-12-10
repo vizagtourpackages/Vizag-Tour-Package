@@ -7,6 +7,7 @@ import { CloudSun, Clock, Moon, Navigation, Sun, Sunrise, Sunset } from "lucide-
 import { Arrow, Reveal, ease } from "@/components/Motion";
 import { useBooking } from "@/components/booking/BookingContext";
 import { useSite } from "@/components/SiteProvider";
+import { waMessages } from "@/lib/whatsapp";
 
 type Stop = { time: string; name: string; type: string; icon: any; desc: string };
 type Day = { day: string; short: string; theme: string; description: string; stops: Stop[] };
@@ -75,7 +76,7 @@ export default function ItineraryClient() {
         <div className="relative mx-auto max-w-3xl px-5 pb-8 pt-12 text-center sm:px-8 lg:pt-16">
           <p className="kicker mb-5">Sample itinerary</p>
           <h1 className="font-heading text-[clamp(2.3rem,6vw,4.3rem)] leading-[1.05] text-ocean">
-            The ultimate <span className="italic text-coral">3-day</span> Vizag itinerary
+            The ultimate <span className="text-coral">3-day</span> Vizag itinerary
           </h1>
           <p className="mx-auto mt-5 max-w-xl text-[1.05rem] leading-relaxed text-charcoal/70">
             Beaches and temples, a misty drive to Araku, and a sunrise above the clouds. Follow it as it is, or let us bend it around your dates.
@@ -168,7 +169,7 @@ export default function ItineraryClient() {
           <div className="relative mx-auto max-w-2xl">
             <p className="kicker !text-amber mb-4 justify-center">Make it yours</p>
             <h2 className="font-heading text-[clamp(1.9rem,4.5vw,3.1rem)] leading-[1.08]">
-              Want this plan, <span className="italic text-sunset">your way?</span>
+              Want this plan, <span className="text-sunset">your way?</span>
             </h2>
             <p className="mx-auto mt-4 max-w-lg text-white/70">Change the days, add a beach morning, pick a stay — we&apos;ll arrange the vehicle, hotels and driver.</p>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
@@ -179,7 +180,7 @@ export default function ItineraryClient() {
                 See ready-made packages
               </Link>
               <a
-                href={wa("Hi! I'd like to customise your 3-day Vizag itinerary (Vizag city, Araku Valley, Vanjangi/Lambasingi). Could you help me plan it?")}
+                href={wa(waMessages.itinerary)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex min-h-[3rem] items-center justify-center rounded-full border border-white/30 px-8 py-4 text-[0.95rem] font-semibold text-white transition-[background-color,color,transform] duration-200 hover:bg-white hover:text-ocean active:scale-[0.97]"

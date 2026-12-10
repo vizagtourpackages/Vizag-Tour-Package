@@ -1,4 +1,6 @@
 import { createPublicClient as createClient } from "@/lib/supabase/public";
+import { mapNewsOffer } from "@/lib/news";
+import { sortByDisplayOrder } from "@/lib/content";
 import SectionHeading from "./SectionHeading";
 import ScrollReveal from "./ScrollReveal";
 import NewsPromoCard from "./NewsPromoCard";
@@ -16,29 +18,9 @@ export default async function LatestUpdatesSection() {
     return null;
   }
 
-  const displayPromotions = dbNewsOffers?.filter(item => item.type === 'Offer').map(item => ({
-    id: item.id,
-    type: item.type,
-    title: item.title,
-    description: item.description,
-    badgeText: item.badge_text,
-    date: item.date,
-    imageUrl: item.image_url,
-    linkText: item.link_text,
-    href: item.href
-  })) || [];
+  const displayPromotions = sortByDisplayOrder(dbNewsOffers || []).filter((item: any) => item.type !== 'News').map(mapNewsOffer);
 
-  const displayNews = dbNewsOffers?.filter(item => item.type === 'News').map(item => ({
-    id: item.id,
-    type: item.type,
-    title: item.title,
-    description: item.description,
-    badgeText: item.badge_text,
-    date: item.date,
-    imageUrl: item.image_url,
-    linkText: item.link_text,
-    href: item.href
-  })) || [];
+  const displayNews = sortByDisplayOrder(dbNewsOffers || []).filter((item: any) => item.type === 'News').map(mapNewsOffer);
 
   return (
     <section className="section-padding bg-charcoal relative overflow-hidden">

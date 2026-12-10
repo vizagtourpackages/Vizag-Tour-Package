@@ -11,15 +11,26 @@ export function waUrl(message?: string, number: string = DEFAULT_NUMBER): string
   return message ? `https://wa.me/${digits}?text=${encodeURIComponent(message)}` : `https://wa.me/${digits}`;
 }
 
-/** Ready-made messages so no WhatsApp button ever opens an empty chat. */
+const hello = "Hello Vizag Tour Packages,";
+
+/**
+ * Ready-made messages so no WhatsApp button opens an empty chat.
+ * Each one says what the visitor wants and what the team should reply with.
+ */
 export const waMessages = {
-  general: "Hi Vizag Tour Packages! I'd like to plan a trip. Could you please help me with options and prices?",
-  packages: "Hi! I'm looking at your Vizag tour packages. Could you suggest the best package for me?",
-  hotels: "Hi! I'd like help choosing and booking a hotel or resort in Vizag / Araku. Could you share options and prices?",
-  travels: "Hi! I need a cab / tempo traveller booking. Could you share availability and fixed rates?",
-  fixedPrices: "Hi! I'd like to book a trip with fixed prices and verified drivers. Please share the available options.",
-  destination: (name: string) => `Hi! I'd like to plan a trip to ${name}. Could you share packages, stays and prices?`,
-  package: (title: string) => `Hi! I'm interested in the "${title}" package. Could you share the details and availability?`,
-  vehicle: (model: string) => `Hi! I'd like to book the ${model}. Could you share availability and the rate?`,
-  hotel: (name: string) => `Hi! I'd like to book a stay at ${name}. Could you share room availability and prices?`,
+  general: `${hello}\nI'd like help planning a trip.\nPlease share suitable options and prices. Thank you!`,
+  packages: `${hello}\nI'm looking for a tour package from Vizag.\nCould you suggest the best options for my group and share the prices?`,
+  hotels: `${hello}\nI'd like help choosing a hotel or resort in Vizag / Araku.\nPlease share available stays and prices for my dates.`,
+  travels: `${hello}\nI need a cab / tempo traveller.\nPlease share the available vehicles and the fare for my trip.`,
+  fixedPrices: `${hello}\nI'd like to book a trip with fixed fares, a verified driver and no surge charges.\nPlease share vehicle options and the fare for my dates.`,
+  destination: (name: string) => `${hello}\nI'm planning a trip to ${name}.\nPlease share the tour packages, stays and prices available.`,
+  package: (title: string) => `${hello}\nI'm interested in the "${title}" package.\nPlease share the itinerary, inclusions and availability for my dates.`,
+  vehicle: (model: string) => `${hello}\nI'd like to book the ${model}.\nPlease share its availability and the fare for my trip.`,
+  hotel: (name: string) => `${hello}\nI'd like to book a stay at ${name}.\nPlease share room availability and prices for my dates.`,
+  offer: (title: string) => `${hello}\nI saw the offer "${title}".\nPlease share the details and how I can avail it.`,
+  fare: (journey: string, model: string) => `${hello}\nI'd like the fare for ${journey} in a ${model}.\nPlease confirm the price and availability.`,
+  stay: (place: string) => `${hello}\nI'm looking for a stay in ${place}.\nPlease share available hotels and prices for my dates.`,
+  trip: (what: string) => `${hello}\nI need ${what}.\nPlease share the available vehicles and a fixed quote.`,
+  itinerary: `${hello}\nI'd like to customise your 3-day Vizag itinerary (Vizag city, Araku Valley, Vanjangi / Lambasingi).\nPlease help me plan it for my dates.`,
+  article: (title: string) => `${hello}\nI was reading "${title}" and would like help planning this trip.\nPlease share suitable options and prices.`,
 };
