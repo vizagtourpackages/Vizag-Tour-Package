@@ -123,7 +123,7 @@ export default function HeroSection({ tiles = [] }: { tiles?: HeroTile[] }) {
           >
             <div className="grid gap-2 sm:grid-cols-[1.35fr_1fr_0.7fr]">
               <DestinationMultiSelect options={destinations} value={dest} onChange={setDest} />
-              <label className="flex items-center gap-3 rounded-2xl bg-sand/60 px-4 py-3 transition-colors focus-within:bg-sand">
+              <label className="flex items-center gap-3 rounded-2xl bg-sand/60 px-4 py-3 transition-colors focus-within:bg-sand focus-within:ring-2 focus-within:ring-coral/40">
                 <CalendarDays size={18} className="shrink-0 text-coral" />
                 <span className="min-w-0 flex-1">
                   <span className="block text-[0.64rem] font-bold uppercase tracking-wider text-charcoal/45">When?</span>
@@ -132,7 +132,7 @@ export default function HeroSection({ tiles = [] }: { tiles?: HeroTile[] }) {
                     min={today}
                     value={date}
                     onChange={(e) => setDate(e.target.value)}
-                    className="!min-h-0 !bg-transparent w-full bg-transparent text-base font-semibold text-ocean outline-none"
+                    className="!min-h-0 !bg-transparent w-full bg-transparent text-base font-semibold text-ocean !outline-none focus-visible:!outline-none"
                   />
                 </span>
               </label>
