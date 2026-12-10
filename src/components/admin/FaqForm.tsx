@@ -1,5 +1,6 @@
 'use client'
 
+import RichTextField from './RichTextField'
 import { useState } from 'react'
 import { saveFaq } from '@/app/admin/faqs/actions'
 import Link from 'next/link'
@@ -12,7 +13,7 @@ export default function FaqForm({ initialData, id }: { initialData?: any, id: st
     setLoading(true)
     const formData = new FormData(e.currentTarget)
     formData.append('id', id)
-    
+
     try {
       await saveFaq(formData)
     } catch (err: any) {
@@ -24,25 +25,17 @@ export default function FaqForm({ initialData, id }: { initialData?: any, id: st
   return (
     <form onSubmit={handleSubmit} className="space-y-8 max-w-4xl bg-white p-8 rounded-xl shadow-sm border border-gray-100">
       <div className="grid grid-cols-1 gap-6">
-        
+
         <div className="space-y-4">
           <h3 className="text-lg font-bold border-b pb-2">FAQ Details</h3>
-          
+
           <div className="grid grid-cols-1 gap-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Question</label>
               <input type="text" name="question" defaultValue={initialData?.question} required className="w-full p-2.5 border rounded-lg" placeholder="e.g. Do you offer pickup from the airport?" />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Answer</label>
-              <textarea 
-                name="answer" 
-                defaultValue={initialData?.answer} 
-                rows={4} 
-                required
-                className="w-full p-2.5 border rounded-lg" 
-                placeholder="Write the detailed answer here..."
-              />
+              <RichTextField name="answer" label="Answer" defaultValue={initialData?.answer} placeholder="Write the detailed answer here..." />
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Category (Optional)</label>
@@ -57,7 +50,7 @@ export default function FaqForm({ initialData, id }: { initialData?: any, id: st
             <input type="checkbox" name="is_published" value="true" defaultChecked={initialData ? initialData.is_published : true} className="w-5 h-5 rounded border-gray-300 text-teal focus:ring-teal" />
             <span className="font-medium text-gray-700">Publish this FAQ immediately</span>
           </label>
-          
+
           <div className="flex gap-4">
             <Link href="/admin/faqs" className="px-6 py-2.5 border rounded-lg font-medium hover:bg-gray-50">
               Cancel

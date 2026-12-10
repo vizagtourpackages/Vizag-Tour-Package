@@ -1,5 +1,7 @@
 'use client'
 
+import RichContent from '@/components/RichContent'
+import { looksLikeHtml } from '@/lib/content'
 import { useState, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { X, CheckCircle2 } from 'lucide-react'
@@ -36,7 +38,7 @@ export default function TermsModal({ category, isOpen, onClose, title = "Terms &
             .select('content')
             .eq('category', category)
             .single()
-            
+
           if (error) throw error
           setContent(data?.content || 'No terms and conditions have been specified for this category yet.')
         } catch (err: any) {
@@ -45,7 +47,7 @@ export default function TermsModal({ category, isOpen, onClose, title = "Terms &
           setLoading(false)
         }
       }
-      
+
       fetchTerms()
     }
   }, [isOpen, category])
@@ -54,12 +56,12 @@ export default function TermsModal({ category, isOpen, onClose, title = "Terms &
 
   return createPortal(
     <div data-lenis-prevent className="fixed inset-0 z-[9999] flex items-center justify-center p-4">
-      <div 
-        className="absolute inset-0 bg-charcoal/60 backdrop-blur-sm transition-opacity" 
+      <div
+        className="absolute inset-0 bg-charcoal/60 backdrop-blur-sm transition-opacity"
         onClick={onClose}
       />
       <div className="relative bg-white w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh] animate-in fade-in zoom-in-95 duration-200">
-        
+
         {/* Header */}
         <div className="flex items-start justify-between px-6 py-5 bg-teal text-white shrink-0">
           <div className="flex flex-col gap-1">
@@ -69,7 +71,7 @@ export default function TermsModal({ category, isOpen, onClose, title = "Terms &
             </div>
             <p className="text-sm text-white/80 font-medium ml-7">{title}</p>
           </div>
-          <button 
+          <button
             onClick={onClose}
             className="text-white/70 hover:text-white transition-colors p-1 rounded-full hover:bg-white/10"
           >
@@ -88,6 +90,8 @@ export default function TermsModal({ category, isOpen, onClose, title = "Terms &
             <div className="text-center py-8 text-red-500">
               {error}
             </div>
+          ) : looksLikeHtml(content || '') ? (
+            <RichContent html={content} />
           ) : (
             <div className="text-gray-700">
               <ReactMarkdown
@@ -103,7 +107,7 @@ export default function TermsModal({ category, isOpen, onClose, title = "Terms &
                   h3: ({ node, ...props }) => <h3 className="text-lg font-bold text-gray-900 mb-2" {...props} />,
                 }}
               >
-                {content 
+                {content
                   ? content.split('\n')
                       .filter(line => line.trim().length > 0)
                       .map(line => line.trim().startsWith('-') || line.trim().startsWith('*') ? line : `- ${line}`)
@@ -116,7 +120,7 @@ export default function TermsModal({ category, isOpen, onClose, title = "Terms &
 
         {/* Footer */}
         <div className="p-4 border-t border-gray-100 bg-gray-50 flex justify-end shrink-0">
-          <button 
+          <button
             onClick={onClose}
             className="btn-primary !py-2.5 !px-6"
           >

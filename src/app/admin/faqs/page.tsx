@@ -1,4 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
+import ListSorter from '@/components/admin/ListSorter'
+import { sortByDisplayOrder } from '@/lib/content'
 import Link from 'next/link'
 import { Plus, Edit2, Check, X } from 'lucide-react'
 import { deleteFaq, togglePublish } from './actions'
@@ -23,6 +25,10 @@ export default async function FaqsPage() {
           Add New
         </Link>
       </div>
+
+      {faqs && faqs.length > 1 && (
+        <ListSorter table="faqs" noun="question" items={sortByDisplayOrder(faqs).map((r: any) => ({ id: r.id, title: r.question }))} />
+      )}
 
       <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
         <table className="w-full text-left border-collapse">

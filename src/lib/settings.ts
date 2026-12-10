@@ -25,7 +25,30 @@ export interface SiteSettings {
     tile3: { image: string; url: string };
   };
   blogSidebarIds: string[];
+  /** words in the scrolling ribbon under the home hero, and their size */
+  marquee: { items: string[]; size: "xs" | "sm" | "md" };
+  /** "What we offer" cards on the home page */
+  offers: OfferItem[];
+  itinerary: { title: string; intro: string; content: string };
 }
+
+export interface OfferItem {
+  title: string;
+  description: string;
+  icon: string;
+}
+
+export const OFFER_ICONS = ["MapPin", "Plane", "Mountain", "Building", "Users", "Car", "Star", "Camera", "Sunrise", "Utensils"] as const;
+
+export const DEFAULT_MARQUEE = ["Araku Valley", "Rushikonda Beach", "Lambasingi", "Kailasagiri", "Borra Caves", "Simhachalam", "Vanjangi", "Maredumilli", "Yarada Beach", "Katiki Falls", "Submarine Museum", "Tyda", "Ananthagiri"];
+
+export const DEFAULT_OFFERS: OfferItem[] = [
+  { title: "Vizag Local Sightseeing", description: "Explore the best of Visakhapatnam with customized sightseeing tours covering beaches, viewpoints, temples, museums, parks, and popular attractions.", icon: "MapPin" },
+  { title: "Vizag Airport Transfers", description: "Comfortable airport pickup and drop services with professional drivers, flight monitoring, and convenient transfers to hotels and tourist destinations.", icon: "Plane" },
+  { title: "Vizag to Araku Tours", description: "Discover Araku Valley with well-planned tour packages covering Borra Caves, coffee plantations, viewpoints, tribal attractions, and scenic locations.", icon: "Mountain" },
+  { title: "Hotels & Stay Packages", description: "Find comfortable stays in Vizag, Araku, Vanjangi, Lambasingi and other destinations with accommodation options to suit different budgets.", icon: "Building" },
+  { title: "Group & Family Tour Packages", description: "Travel together with comfortable Sedans, SUVs, Tempo Travellers, Urbania and buses for families, friends, corporate groups and large tours.", icon: "Users" },
+];
 
 /** Every key the admin Settings page can write. */
 export const SETTING_KEYS = {
@@ -45,6 +68,12 @@ export const SETTING_KEYS = {
   hero_image_3: "hero_image_3",
   hero_image_3_url: "hero_image_3_url",
   blog_sidebar_packages: "blog_sidebar_packages",
+  marquee_items: "marquee_items",
+  marquee_size: "marquee_size",
+  offer_items: "offer_items",
+  itinerary_title: "itinerary_title",
+  itinerary_intro: "itinerary_intro",
+  itinerary_content: "itinerary_content",
 } as const;
 
 export const DEFAULT_SETTINGS: SiteSettings = {
@@ -58,7 +87,22 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   socials: { facebook: "", instagram: "", youtube: "", x: "", linkedin: "" },
   hero: { packageId: "", tile2: { image: "", url: "" }, tile3: { image: "", url: "" } },
   blogSidebarIds: [],
+  marquee: { items: DEFAULT_MARQUEE, size: "sm" },
+  offers: DEFAULT_OFFERS,
+  itinerary: { title: "", intro: "", content: "" },
 };
+
+function parseOffers(raw?: string): OfferItem[] {
+  if (!raw) return [];
+  try {
+    const v = JSON.parse(raw);
+    return Array.isArray(v)
+      ? v.filter((o) => o && typeof o.title === "string" && o.title.trim()).map((o) => ({ title: String(o.title).trim(), description: String(o.description || "").trim(), icon: String(o.icon || "MapPin") }))
+      : [];
+  } catch {
+    return [];
+  }
+}
 
 function parseIds(raw?: string): string[] {
   if (!raw) return [];
@@ -102,6 +146,12 @@ export async function readSettings(supabase: { from: (table: string) => any }): 
         tile3: { image: get(SETTING_KEYS.hero_image_3), url: get(SETTING_KEYS.hero_image_3_url) },
       },
       blogSidebarIds: parseIds(get(SETTING_KEYS.blog_sidebar_packages)),
+      marquee: {
+        items: get(SETTING_KEYS.marquee_items) ? get(SETTING_KEYS.marquee_items).split(/\r?\n/).map((t) => t.trim()).filter(Boolean) : d.marquee.items,
+        size: (["xs", "sm", "md"].includes(get(SETTING_KEYS.marquee_size)) ? get(SETTING_KEYS.marquee_size) : "sm") as "xs" | "sm" | "md",
+      },
+      offers: parseOffers(get(SETTING_KEYS.offer_items)).length ? parseOffers(get(SETTING_KEYS.offer_items)) : d.offers,
+      itinerary: { title: get(SETTING_KEYS.itinerary_title), intro: get(SETTING_KEYS.itinerary_intro), content: get(SETTING_KEYS.itinerary_content) },
     };
   } catch {
     return DEFAULT_SETTINGS;

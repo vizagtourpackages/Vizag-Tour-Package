@@ -5,6 +5,7 @@ import { Check, Loader2 } from 'lucide-react'
 import { changePassword, saveSettings } from '@/app/admin/settings/actions'
 import ImageUpload from './ImageUpload'
 import EntityPicker from './EntityPicker'
+import RichTextEditor from './RichTextEditor'
 
 const card = 'bg-white rounded-xl shadow-sm border border-gray-100 p-6'
 const input = 'w-full p-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal focus:border-teal outline-none'
@@ -189,6 +190,104 @@ export function SecurityPanel() {
         </button>
         {msg && <span className={`text-sm font-medium ${msg.ok ? 'text-emerald-700' : 'text-red-600'}`}>{msg.text}</span>}
       </div>
+    </form>
+  )
+}
+
+// ------------------------------------------------------------------ marquee
+export function MarqueePanel({ initialItems, initialSize }: { initialItems: string[]; initialSize: string }) {
+  const [items, setItems] = useState(initialItems)
+  const [size, setSize] = useState(initialSize)
+  const [draft, setDraft] = useState('')
+  const { pending, saved, error, run } = useSave()
+  const add = () => { const t = draft.trim(); if (t && !items.includes(t)) { setItems([...items, t]); setDraft('') } }
+  return (
+    <form onSubmit={e => { e.preventDefault(); run({ marquee_items: items.join('\n'), marquee_size: size }) }} className={card + ' space-y-4'}>
+      <div>
+        <h2 className="text-xl font-bold text-gray-900">Scrolling place ribbon</h2>
+        <p className="text-sm text-gray-500 mt-1">The moving list of place names under the home hero. Add or remove names, and choose the text size.</p>
+      </div>
+      <ul className="flex flex-wrap gap-2" aria-label="Ribbon items">
+        {items.map((t, i) => (
+          <li key={t} className="inline-flex items-center gap-1.5 rounded-full border bg-gray-50 py-1 pl-3 pr-1 text-sm">
+            {t}
+            <button type="button" onClick={() => setItems(items.filter((_, k) => k !== i))} aria-label={`Remove ${t}`} className="grid size-6 place-items-center rounded-full hover:bg-gray-200 text-gray-600">×</button>
+          </li>
+        ))}
+        {items.length === 0 && <li className="text-sm text-gray-500">No items: the ribbon is hidden.</li>}
+      </ul>
+      <div className="flex gap-2">
+        <input className={input} value={draft} onChange={e => setDraft(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); add() } }} placeholder="Add a place, e.g. Gudisa Viewpoint" aria-label="New ribbon item" />
+        <button type="button" onClick={add} className="shrink-0 rounded-lg border px-4 font-semibold hover:bg-gray-50">Add</button>
+      </div>
+      <div className="max-w-xs">
+        <label className={label} htmlFor="marquee-size">Text size</label>
+        <select id="marquee-size" className={input} value={size} onChange={e => setSize(e.target.value)}>
+          <option value="xs">Extra small</option>
+          <option value="sm">Small (default)</option>
+          <option value="md">Medium</option>
+        </select>
+      </div>
+      <SaveBar pending={pending} saved={saved} error={error} />
+    </form>
+  )
+}
+
+// ------------------------------------------------------------------ what we offer
+type Offer = { title: string; description: string; icon: string }
+const OFFER_ICON_NAMES = ['MapPin', 'Plane', 'Mountain', 'Building', 'Users', 'Car', 'Star', 'Camera', 'Sunrise', 'Utensils']
+
+export function OffersPanel({ initial }: { initial: Offer[] }) {
+  const [rows, setRows] = useState<Offer[]>(initial)
+  const { pending, saved, error, run } = useSave()
+  const upd = (i: number, p: Partial<Offer>) => setRows(rows.map((r, k) => (k === i ? { ...r, ...p } : r)))
+  const move = (i: number, by: number) => { const n = [...rows]; [n[i], n[i + by]] = [n[i + by], n[i]]; setRows(n) }
+  return (
+    <form onSubmit={e => { e.preventDefault(); run({ offer_items: JSON.stringify(rows.filter(r => r.title.trim())) }) }} className={card + ' space-y-4'}>
+      <div>
+        <h2 className="text-xl font-bold text-gray-900">What we offer</h2>
+        <p className="text-sm text-gray-500 mt-1">The service cards on the home page. Edit the words, change the icon, reorder or remove them.</p>
+      </div>
+      <ol className="space-y-3">
+        {rows.map((r, i) => (
+          <li key={i} className="rounded-lg border bg-gray-50 p-4 space-y-3">
+            <div className="grid gap-3 sm:grid-cols-[1fr_10rem]">
+              <div><label className={label} htmlFor={`o-t-${i}`}>Title</label><input id={`o-t-${i}`} className={input} value={r.title} onChange={e => upd(i, { title: e.target.value })} /></div>
+              <div><label className={label} htmlFor={`o-i-${i}`}>Icon</label>
+                <select id={`o-i-${i}`} className={input} value={r.icon} onChange={e => upd(i, { icon: e.target.value })}>{OFFER_ICON_NAMES.map(n => <option key={n}>{n}</option>)}</select></div>
+            </div>
+            <div><label className={label} htmlFor={`o-d-${i}`}>Description</label><textarea id={`o-d-${i}`} rows={2} className={input} value={r.description} onChange={e => upd(i, { description: e.target.value })} /></div>
+            <div className="flex gap-2 text-sm">
+              <button type="button" disabled={i === 0} onClick={() => move(i, -1)} className="rounded border px-3 py-1.5 disabled:opacity-40">Move up</button>
+              <button type="button" disabled={i === rows.length - 1} onClick={() => move(i, 1)} className="rounded border px-3 py-1.5 disabled:opacity-40">Move down</button>
+              <button type="button" onClick={() => setRows(rows.filter((_, k) => k !== i))} className="rounded border px-3 py-1.5 text-red-600">Remove</button>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <button type="button" onClick={() => setRows([...rows, { title: '', description: '', icon: 'MapPin' }])} className="rounded-lg border px-4 py-2 font-semibold hover:bg-gray-50">Add a card</button>
+      <SaveBar pending={pending} saved={saved} error={error} />
+    </form>
+  )
+}
+
+// ------------------------------------------------------------------ itinerary page
+export function ItineraryPanel({ initial }: { initial: { title: string; intro: string; content: string } }) {
+  const [v, setV] = useState(initial)
+  const { pending, saved, error, run } = useSave()
+  return (
+    <form onSubmit={e => { e.preventDefault(); run({ itinerary_title: v.title, itinerary_intro: v.intro, itinerary_content: v.content }) }} className={card + ' space-y-4'}>
+      <div>
+        <h2 className="text-xl font-bold text-gray-900">Itinerary page</h2>
+        <p className="text-sm text-gray-500 mt-1">Write the itinerary page here. While the content below is empty, the built-in 3-day itinerary is shown. Clear it to go back.</p>
+      </div>
+      <div><label className={label} htmlFor="it-title">Page heading</label><input id="it-title" className={input} value={v.title} onChange={e => setV({ ...v, title: e.target.value })} placeholder="e.g. Vizag local sightseeing itinerary" /></div>
+      <div><label className={label} htmlFor="it-intro">Short introduction</label><textarea id="it-intro" rows={2} className={input} value={v.intro} onChange={e => setV({ ...v, intro: e.target.value })} /></div>
+      <div>
+        <p className={label}>Itinerary content</p>
+        <RichTextEditor value={v.content} onChange={html => setV(p => ({ ...p, content: html }))} placeholder="Day 1, Day 2… add headings, tables, images and links." />
+      </div>
+      <SaveBar pending={pending} saved={saved} error={error} />
     </form>
   )
 }

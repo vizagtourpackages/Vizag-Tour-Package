@@ -1,3 +1,4 @@
+import { sortByDisplayOrder } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
 import { createPublicClient as createClient } from "@/lib/supabase/public";
 import PlacesClient from "./PlacesClient";
@@ -15,7 +16,7 @@ export default async function VizagSightseeingPage({ searchParams }: { searchPar
     .eq("is_published", true)
     .order("created_at", { ascending: false });
 
-  const places = (dbPlaces || []).map((p) => ({
+  const places = sortByDisplayOrder(dbPlaces || []).map((p) => ({
     id: p.id,
     name: p.name,
     description: p.description,

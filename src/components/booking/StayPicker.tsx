@@ -22,6 +22,10 @@ export interface StayOption {
   price: number
   mrp?: number
   features?: string[]
+  /** shown as "Recommended" */
+  recommended?: boolean
+  /** shown as "Breakfast included" */
+  breakfast?: boolean
   unit: string // e.g. "couple"
   hotels: StayHotel[]
 }
@@ -128,6 +132,12 @@ export default function StayPicker({
               <span className="min-w-0 flex-1">
                 <span className="block font-heading text-lg text-ocean">{o.type}</span>
                 <span className="block text-xs text-charcoal/55">{o.hotels.length} hotel{o.hotels.length > 1 ? 's' : ''} available</span>
+                {(o.recommended || o.breakfast) && (
+                  <span className="mt-1 flex flex-wrap gap-1.5">
+                    {o.recommended && <span className="rounded-full bg-coral px-2 py-0.5 text-[0.62rem] font-bold uppercase tracking-wide text-white">Recommended</span>}
+                    {o.breakfast && <span className="rounded-full bg-teal/15 px-2 py-0.5 text-[0.62rem] font-bold uppercase tracking-wide text-emerald-800">Breakfast included</span>}
+                  </span>
+                )}
                 {!!o.features?.length && <span className="mt-0.5 block text-xs text-teal">{o.features.join(' • ')}</span>}
               </span>
               <span className="shrink-0 text-right">

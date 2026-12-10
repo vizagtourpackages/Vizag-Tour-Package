@@ -142,7 +142,7 @@ export default function HeroSection({ tiles = [] }: { tiles?: HeroTile[] }) {
                   <label htmlFor="hero-guests" className="block text-[0.64rem] font-bold uppercase tracking-wider text-charcoal/65">Guests</label>
                   <output id="hero-guests" aria-live="polite" className="block text-base font-semibold tabular-nums text-ocean">{guests}</output>
                 </span>
-                <button type="button" aria-label="Fewer guests" disabled={guests <= 1} onClick={() => setGuests((g) => Math.max(1, g - 1))} className="grid size-9 shrink-0 place-items-center rounded-full border border-ocean/15 bg-white text-ocean disabled:opacity-35 active:scale-90"><Minus size={16} aria-hidden /></button>
+                <button type="button" aria-label="Fewer guests" disabled={guests <= 0} onClick={() => setGuests((g) => Math.max(0, g - 1))} className="grid size-9 shrink-0 place-items-center rounded-full border border-ocean/15 bg-white text-ocean disabled:opacity-35 active:scale-90"><Minus size={16} aria-hidden /></button>
                 <button type="button" aria-label="More guests" disabled={guests >= 40} onClick={() => setGuests((g) => Math.min(40, g + 1))} className="grid size-9 shrink-0 place-items-center rounded-full border border-ocean/15 bg-white text-ocean disabled:opacity-35 active:scale-90"><Plus size={16} aria-hidden /></button>
               </div>
             </div>

@@ -1,4 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
+import ListSorter from '@/components/admin/ListSorter'
+import { sortByDisplayOrder } from '@/lib/content'
 import Link from 'next/link'
 import { Plus, Edit2, Check, X } from 'lucide-react'
 import { deleteGuide, togglePublish } from './actions'
@@ -23,6 +25,10 @@ export default async function TravelGuidesPage() {
           Add New
         </Link>
       </div>
+
+      {guides && guides.length > 1 && (
+        <ListSorter table="travel_guides" noun="guide" items={sortByDisplayOrder(guides).map((r: any) => ({ id: r.id, title: r.title }))} />
+      )}
 
       <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
         <table className="w-full text-left border-collapse">

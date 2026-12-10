@@ -100,6 +100,9 @@ function stayOptionsFrom(pkg: StayPackage, allResorts: any[], roomRows: any[]): 
   const extras = (plan: any) => ({
     mrp: Number(plan?.mrp) || undefined,
     features: ((plan?.features || []) as string[]).filter(Boolean),
+    recommended: !!plan?.is_best_value,
+    // premium rooms come with breakfast; any other type shows it when the plan lists it
+    breakfast: accommodationTypeOf(plan?.title) === "Premium AC" || ((plan?.features || []) as string[]).some((f) => /breakfast/i.test(f)),
   });
   const options: StayOption[] = [];
 
@@ -112,6 +115,11 @@ function stayOptionsFrom(pkg: StayPackage, allResorts: any[], roomRows: any[]): 
       const hotels = sorted.filter((r: any) => roomOf(r.id, type)).map((r: any) => toHotel(r, type));
       if (!hotels.length) continue;
       options.push({ type, price: Number(plan.price), ...extras(plan), unit, hotels });
+    }
+    // one recommended option: the one the admin marked, otherwise the middle (Deluxe) choice
+    if (!options.some((o) => o.recommended)) {
+      const pick = options.find((o) => o.type === "Deluxe AC") || (options.length > 1 ? options[Math.floor(options.length / 2)] : undefined);
+      if (pick) pick.recommended = true;
     }
     return options;
   }

@@ -5,7 +5,7 @@ import { ArrowRight } from "lucide-react";
 import { createPublicClient as createClient } from "@/lib/supabase/public";
 import SectionHeading from "@/components/SectionHeading";
 import ScrollReveal from "@/components/ScrollReveal";
-import { stripHtml } from "@/lib/content";
+import { stripHtml, sortByDisplayOrder } from "@/lib/content";
 
 export const generateMetadata = () => pageMetadata("travel-guides");
 
@@ -26,7 +26,7 @@ export default async function TravelGuidesIndexPage() {
         />
         {guides && guides.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {guides.map((g: any, i: number) => (
+            {sortByDisplayOrder(guides || []).map((g: any, i: number) => (
               <ScrollReveal key={g.id} delay={(i % 3) * 0.08}>
                 <Link
                   href={`/travel-guides/${g.slug || g.id}`}

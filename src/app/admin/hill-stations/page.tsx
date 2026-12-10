@@ -1,4 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
+import ListSorter from '@/components/admin/ListSorter'
+import { sortByDisplayOrder } from '@/lib/content'
 import Link from 'next/link'
 import { Plus, Edit, Image as ImageIcon } from 'lucide-react'
 import DeleteButton from '@/components/admin/DeleteButton'
@@ -25,6 +27,10 @@ export default async function HillStationsPage() {
           Add Hill Station
         </Link>
       </div>
+
+      {stations && stations.length > 1 && (
+        <ListSorter table="hill_station_escapes" noun="hill station" items={sortByDisplayOrder(stations).map((r: any) => ({ id: r.id, title: r.name }))} />
+      )}
 
       <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
         <table className="w-full text-left border-collapse">

@@ -30,13 +30,13 @@ export default function PackageBookingModal({ data, onClose }: { data: any; onCl
     endDate: '',
     vehicle: 'Sedan/Hatchback 4+1',
     accommodation: isCustom
-      ? 'Standard (2/3 Star)'
+      ? 'Non AC'
       : hasStay
         ? ''
         : isOneDay
           ? 'Not Required'
           : data?.selected_plan || (hasRatePlans ? '' : 'Not Required'),
-    guests: data?.prefill?.guests || 2,
+    guests: data?.prefill?.guests ?? 2,
     rooms: 1,
     notes: '',
     customName: data?.title && isCustom ? data.title : '',
@@ -327,8 +327,8 @@ Special Requests: ${booking.special_requests || 'None'}${showNote ? `\nNote: ${P
         </div>
 
         <div className="grid grid-cols-2 gap-3">
-          <Stepper label="Guests" required min={1} value={form.guests} onChange={(n) => set({ guests: n })} />
-          <Stepper label="Rooms" required min={1} value={form.rooms} onChange={(n) => set({ rooms: n })} />
+          <Stepper label="Guests" required={!isCustom} min={isCustom ? 0 : 1} value={form.guests} onChange={(n) => set({ guests: n })} />
+          <Stepper label="Rooms" required={!isCustom} min={isCustom ? 0 : 1} value={form.rooms} onChange={(n) => set({ rooms: n })} />
         </div>
         <PriceNote show={showNote} />
 
@@ -383,9 +383,9 @@ Special Requests: ${booking.special_requests || 'None'}${showNote ? `\nNote: ${P
         ) : (
           <SelectInput label="Accommodation" required disabled={!isCustom && isOneDay} value={form.accommodation} onChange={(e) => set({ accommodation: e.target.value })}>
             {!isCustom && <option value="Not Required">Not required</option>}
-            <option value="Standard (2/3 Star)">Standard (2/3 Star)</option>
-            <option value="Premium (4 Star)">Premium (4 Star)</option>
-            <option value="Luxury (5 Star / Resort)">Luxury (5 Star / Resort)</option>
+            <option value="Non AC">Non AC</option>
+            <option value="Deluxe AC">Deluxe AC</option>
+            <option value="Premium AC">Premium AC</option>
             {isCustom && <option value="Not Required">Not required</option>}
           </SelectInput>
         )}

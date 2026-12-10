@@ -62,6 +62,11 @@ export default function ResortBookingModal({ data, onClose }: { data: any; onClo
   }, [data?.id])
 
   const today = new Date().toISOString().split('T')[0]
+  // each room is priced for two adults, so rooms follow the number of adults; children (up to 2) share a room
+  const minRooms = Math.max(1, Math.ceil(form.adults / 2))
+  const nights = form.checkIn && form.checkOut ? Math.max(1, Math.round((new Date(form.checkOut).getTime() - new Date(form.checkIn).getTime()) / 86400000)) : 0
+  const roomPrice = Number(room?.price) || 0
+  const total = roomPrice > 0 && nights > 0 ? roomPrice * form.rooms * nights : 0
   const showNote = needsPriceNote(form.adults + form.children, form.rooms)
 
   const submit = async (e: React.FormEvent) => {
@@ -95,7 +100,8 @@ Room Type: ${booking.room_type}
 Name: ${booking.full_name}
 Contact: +91 ${booking.contact_number}${booking.whatsapp_number ? ` (WA: +91 ${booking.whatsapp_number})` : ''}
 Dates: ${formatDate(booking.check_in)} to ${formatDate(booking.check_out)}
-Rooms: ${form.rooms} | Adults: ${form.adults} | Children: ${form.children}
+Rooms: ${form.rooms} | Adults: ${form.adults} | Children: ${form.children}${total > 0 ? `
+Estimated total: ₹${total.toLocaleString('en-IN')} (₹${roomPrice.toLocaleString('en-IN')} x ${form.rooms} rooms x ${nights} nights)` : ''}
 Special Requests: ${form.notes.trim() || 'None'}${showNote ? `\nNote: ${PRICE_NOTE}` : ''}`
     setDone(text)
     setLoading(false)
@@ -188,10 +194,21 @@ Special Requests: ${form.notes.trim() || 'None'}${showNote ? `\nNote: ${PRICE_NO
         </div>
 
         <div className="grid grid-cols-2 gap-3">
-          <Stepper label="Adults" required min={1} value={form.adults} onChange={(n) => set({ adults: n })} />
-          <Stepper label="Children" min={0} value={form.children} onChange={(n) => set({ children: n })} />
+          <Stepper label="Adults" required min={1} max={20} value={form.adults} onChange={(n) => set({ adults: n, rooms: Math.max(form.rooms, Math.max(1, Math.ceil(n / 2))) })} />
+          <Stepper label="Children" min={0} max={2} value={form.children} onChange={(n) => set({ children: n })} />
         </div>
-        <Stepper label="Rooms" required min={1} value={form.rooms} onChange={(n) => set({ rooms: n })} />
+        <Stepper label="Rooms" required min={minRooms} max={20} value={Math.max(form.rooms, minRooms)} onChange={(n) => set({ rooms: n })} />
+        <div role="status">
+          {total > 0 && (
+            <p className="rounded-2xl bg-sand px-4 py-3 text-sm text-ocean">
+              <span className="flex items-baseline justify-between gap-3">
+                <span className="font-semibold">Estimated total</span>
+                <span className="font-heading text-xl tabular-nums">₹{total.toLocaleString('en-IN')}</span>
+              </span>
+              <span className="mt-0.5 block text-xs text-charcoal/65 tabular-nums">₹{roomPrice.toLocaleString('en-IN')} × {form.rooms} room{form.rooms > 1 ? 's' : ''} × {nights} night{nights > 1 ? 's' : ''}</span>
+            </p>
+          )}
+        </div>
         <PriceNote show={showNote} />
 
         <TextArea label="Special requests" hint="optional" value={form.notes} onChange={(e) => set({ notes: e.target.value })} placeholder="Early check-in, extra bed, celebrations…" />

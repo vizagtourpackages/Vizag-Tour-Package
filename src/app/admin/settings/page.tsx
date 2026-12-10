@@ -1,6 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
 import { readSettings } from '@/lib/settings'
-import { BlogSidebarPanel, ContactPanel, HeroPanel, SecurityPanel, SocialPanel } from '@/components/admin/SettingsPanels'
+import { BlogSidebarPanel, ContactPanel, HeroPanel, ItineraryPanel, MarqueePanel, OffersPanel, SecurityPanel, SocialPanel } from '@/components/admin/SettingsPanels'
 
 export const metadata = {
   title: 'Site Settings - Admin',
@@ -59,6 +59,12 @@ export default async function SettingsPage() {
         initialIds={settings.blogSidebarIds}
         packages={pkgs.map((p) => ({ id: p.id, title: p.title, subtitle: p.duration, image: p.cover_image_url || p.image_url }))}
       />
+
+      <MarqueePanel initialItems={settings.marquee.items} initialSize={settings.marquee.size} />
+
+      <OffersPanel initial={settings.offers} />
+
+      <ItineraryPanel initial={settings.itinerary} />
 
       <SecurityPanel />
     </div>

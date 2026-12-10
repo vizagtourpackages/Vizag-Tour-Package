@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { saveTerms } from '@/app/admin/terms/actions'
 import { Save } from 'lucide-react'
+import RichTextField from './RichTextField'
 
 export default function TermsForm({ category }: { category: any }) {
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -14,7 +15,7 @@ export default function TermsForm({ category }: { category: any }) {
     setIsSubmitting(true)
     setError(null)
     setSuccess(false)
-    
+
     const formData = new FormData(e.currentTarget)
     formData.append('id', category.id)
 
@@ -47,7 +48,7 @@ export default function TermsForm({ category }: { category: any }) {
           {error}
         </div>
       )}
-      
+
       {success && (
         <div className="mb-4 p-3 bg-green-50 text-green-600 rounded-lg text-sm font-medium">
           Saved successfully!
@@ -56,13 +57,7 @@ export default function TermsForm({ category }: { category: any }) {
 
       <div className="space-y-4 flex-1 flex flex-col">
         <div className="flex-1 flex flex-col">
-          <label className="block text-sm font-medium text-gray-700 mb-1">Content (Markdown / Text)</label>
-          <textarea 
-            name="content" 
-            defaultValue={category.content || ''}
-            className="w-full flex-1 min-h-[250px] px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-coral/20 focus:border-coral outline-none font-mono text-sm resize-y"
-            placeholder="Enter the terms and conditions here..."
-          ></textarea>
+          <RichTextField name="content" label="Content" defaultValue={category.content || ''} placeholder="Enter the terms and conditions here..." hint="Older plain-text terms keep working; editing and saving converts them to formatted text." />
         </div>
       </div>
 

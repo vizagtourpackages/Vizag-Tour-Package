@@ -1,5 +1,6 @@
 "use client";
 
+import RichContent from '@/components/RichContent'
 import { useState } from "react";
 import ScrollReveal from "@/components/ScrollReveal";
 import { ChevronDown, HelpCircle } from "lucide-react";
@@ -97,14 +98,14 @@ export default function FAQAccordion({ faqs }: FAQAccordionProps) {
                       }`}
                     />
                   </button>
-                  
+
                   <div
                     className={`px-5 sm:px-6 md:px-[88px] overflow-hidden transition-all duration-500 ${
-                      isOpen ? "max-h-96 pb-6 opacity-100" : "max-h-0 opacity-0"
+                      isOpen ? "max-h-[48rem] pb-6 opacity-100" : "max-h-0 opacity-0"
                     }`}
                   >
                     <div className="pt-2 border-t border-charcoal/5 text-sm md:text-base text-charcoal/60 font-medium leading-relaxed">
-                      {faq.a}
+                      <RichContent html={faq.a} className="!text-inherit !text-sm md:!text-base" />
                     </div>
                   </div>
                 </div>

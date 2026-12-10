@@ -2,7 +2,8 @@ import { pageMetadata } from "@/lib/seo";
 import { mapNewsOffer } from "@/lib/news";
 import { sortByDisplayOrder } from "@/lib/content";
 import Link from "next/link";
-import { ArrowRight, Plane, MapPin, Building, Mountain, Users } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import OfferIcon from "@/components/OfferIcon";
 import HeroSection from "@/components/HeroSection";
 import ScrollReveal from "@/components/ScrollReveal";
 import SectionHeading from "@/components/SectionHeading";
@@ -60,7 +61,7 @@ export default async function Home() {
 
   // Map DB rows to match the existing Event interface, with a fallback
   const displayEvents = dbEvents && dbEvents.length > 0
-    ? dbEvents.map(evt => ({
+    ? sortByDisplayOrder(dbEvents).map(evt => ({
       id: evt.id,
       title: evt.title,
       slug: evt.slug,
@@ -86,7 +87,7 @@ export default async function Home() {
     .order('created_at', { ascending: true });
 
   const displayGuides = dbGuides && dbGuides.length > 0
-    ? dbGuides.map(guide => ({
+    ? sortByDisplayOrder(dbGuides).map(guide => ({
       id: guide.id,
       slug: guide.slug,
       title: guide.title,
@@ -98,7 +99,7 @@ export default async function Home() {
     : [];
 
   const displayFaqs = dbFaqs && dbFaqs.length > 0
-    ? dbFaqs.map(faq => ({
+    ? sortByDisplayOrder(dbFaqs).map(faq => ({
       id: faq.id,
       q: faq.question,
       a: faq.answer,
@@ -136,7 +137,7 @@ export default async function Home() {
     .order('display_order', { ascending: true });
 
   const displayDestinations = dbDestinations && dbDestinations.length > 0
-    ? dbDestinations.map(dest => ({
+    ? sortByDisplayOrder(dbDestinations).map(dest => ({
       id: dest.id,
       name: dest.name,
       description: dest.description,
@@ -151,7 +152,7 @@ export default async function Home() {
     : [];
 
   const displayPlaces = dbPlaces && dbPlaces.length > 0
-    ? dbPlaces.map(place => ({
+    ? sortByDisplayOrder(dbPlaces).map(place => ({
       id: place.id,
       name: place.name,
       description: place.description,
@@ -215,7 +216,7 @@ export default async function Home() {
     : [];
 
   const displayHillStations = dbHillStations && dbHillStations.length > 0
-    ? dbHillStations.map(station => ({
+    ? sortByDisplayOrder(dbHillStations).map(station => ({
       id: station.id,
       name: station.name,
       description: station.description,
@@ -231,7 +232,7 @@ export default async function Home() {
   const displayNews = sortByDisplayOrder(dbNewsOffers || []).filter((item: any) => item.type === 'News').map(mapNewsOffer);
 
   // Hero collage (admin → Settings → Home hero): chosen package first, then two images with their own links.
-  const { hero } = await getSiteSettings();
+  const { hero, offers } = await getSiteSettings();
   let heroPkg: any = null;
   if (hero.packageId) {
     const { data } = await supabase.from('tour_packages').select('*').eq('id', hero.packageId).eq('is_published', true).maybeSingle();
@@ -483,33 +484,7 @@ export default async function Home() {
           </div>
 
           <ScrollCarousel>
-            {[
-              {
-                title: "Vizag Local Sightseeing",
-                description: "Explore the best of Visakhapatnam with customized sightseeing tours covering beaches, viewpoints, temples, museums, parks, and popular attractions.",
-                icon: <MapPin size={20} strokeWidth={2} />,
-              },
-              {
-                title: "Vizag Airport Transfers",
-                description: "Comfortable airport pickup and drop services with professional drivers, flight monitoring, and convenient transfers to hotels and tourist destinations.",
-                icon: <Plane size={20} strokeWidth={2} />,
-              },
-              {
-                title: "Vizag to Araku Tours",
-                description: "Discover Araku Valley with well-planned tour packages covering Borra Caves, coffee plantations, viewpoints, tribal attractions, and scenic locations.",
-                icon: <Mountain size={20} strokeWidth={2} />,
-              },
-              {
-                title: "Hotels & Stay Packages",
-                description: "Find comfortable stays in Vizag, Araku, Vanjangi, Lambasingi and other destinations with accommodation options to suit different budgets.",
-                icon: <Building size={20} strokeWidth={2} />,
-              },
-              {
-                title: "Group & Family Tour Packages",
-                description: "Travel together with comfortable Sedans, SUVs, Tempo Travellers, Urbania and buses for families, friends, corporate groups and large tours.",
-                icon: <Users size={20} strokeWidth={2} />,
-              },
-            ].map((service, idx) => (
+            {offers.map((o) => ({ title: o.title, description: o.description, icon: <OfferIcon name={o.icon} /> })).map((service, idx) => (
               <div key={idx} className="min-w-[260px] w-[260px] flex-shrink-0 snap-start">
                 <div className="bg-white rounded-[24px] p-5 sm:p-6 border border-charcoal/5 shadow-card hover:shadow-card-hover hover:-translate-y-2 transition-all duration-500 group h-full">
                   <div className="w-12 h-12 rounded-full bg-sand flex items-center justify-center mb-4 text-charcoal group-hover:bg-coral group-hover:text-white transition-colors duration-500 shadow-sm">
