@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import Link from "next/link";
+import { useSite } from "@/components/SiteProvider";
+import { waMessages } from "@/lib/whatsapp";
 import { motion, AnimatePresence } from "framer-motion";
 
 interface BannerData {
@@ -20,6 +21,7 @@ interface PromoBannerProps {
 }
 
 export default function PromoBanner({ banners }: PromoBannerProps) {
+  const { wa } = useSite();
   const [currentBannerIndex, setCurrentBannerIndex] = useState(0);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [timeLeft, setTimeLeft] = useState<{ d: number; h: number; m: number; s: number } | null>(null);
@@ -47,7 +49,7 @@ export default function PromoBanner({ banners }: PromoBannerProps) {
     const distance = touchStart - touchEnd;
     const isLeftSwipe = distance > minSwipeDistance;
     const isRightSwipe = distance < -minSwipeDistance;
-    
+
     if (isLeftSwipe && banners.length > 1) {
       setCurrentBannerIndex((prev) => (prev + 1) % banners.length);
       setCurrentImageIndex(0);
@@ -86,11 +88,11 @@ export default function PromoBanner({ banners }: PromoBannerProps) {
       setTimeLeft(null);
       return;
     }
-    
+
     const calculateTimeLeft = () => {
       const difference = new Date(banner.offer_end_datetime!).getTime() - new Date().getTime();
       if (difference <= 0) return null;
-      
+
       return {
         d: Math.floor(difference / (1000 * 60 * 60 * 24)),
         h: Math.floor((difference / (1000 * 60 * 60)) % 24),
@@ -103,7 +105,7 @@ export default function PromoBanner({ banners }: PromoBannerProps) {
     const interval = setInterval(() => {
       setTimeLeft(calculateTimeLeft());
     }, 1000);
-    
+
     return () => clearInterval(interval);
   }, [banner]);
 
@@ -112,7 +114,7 @@ export default function PromoBanner({ banners }: PromoBannerProps) {
   return (
     <section className="py-4 md:py-8 bg-warm-white relative overflow-hidden">
       <div className="container-max px-4 md:px-6">
-        <div 
+        <div
           className="relative w-full rounded-[20px] sm:rounded-[32px] overflow-hidden shadow-xl min-h-[180px] md:min-h-[240px] flex items-center bg-charcoal cursor-grab active:cursor-grabbing select-none"
           onTouchStart={(e) => onSwipeStart(e.targetTouches[0].clientX)}
           onTouchMove={(e) => onSwipeMove(e.targetTouches[0].clientX)}
@@ -123,7 +125,7 @@ export default function PromoBanner({ banners }: PromoBannerProps) {
           onMouseLeave={onSwipeEnd}
           onDragStart={(e) => e.preventDefault()}
         >
-          
+
           {/* Rotating Background Images */}
           <div className="absolute inset-0 z-0">
             <AnimatePresence mode="popLayout">
@@ -144,7 +146,7 @@ export default function PromoBanner({ banners }: PromoBannerProps) {
 
           {/* Content */}
           <div className="relative z-10 p-4 sm:p-6 md:p-8 w-full flex flex-col justify-between h-full">
-            
+
             {/* Last Minute Deal Badge (Top Right) */}
             <div className="absolute top-4 right-4 sm:top-6 sm:right-6 md:top-8 md:right-8">
               <span className="inline-block bg-red-600 text-white border border-red-500 px-2.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold tracking-widest uppercase shadow-lg shadow-red-500/30">
@@ -164,11 +166,11 @@ export default function PromoBanner({ banners }: PromoBannerProps) {
                   <span className="inline-block bg-orange-500/20 text-orange-400 border border-orange-500/30 backdrop-blur-md px-2.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold tracking-widest uppercase mb-2 shadow-sm">
                     {banner.badge_text}
                   </span>
-                  
+
                   <h2 className="text-xl sm:text-2xl md:text-3xl font-heading font-bold text-white leading-tight mb-1.5 tracking-tight drop-shadow-md md:whitespace-nowrap">
                     {banner.headline}
                   </h2>
-                  
+
                   {banner.description && (
                     <p className="text-white/90 text-xs sm:text-sm mb-3 leading-relaxed drop-shadow line-clamp-2">
                       {banner.description}
@@ -204,17 +206,19 @@ export default function PromoBanner({ banners }: PromoBannerProps) {
                   exit={{ opacity: 0, scale: 0.9 }}
                   transition={{ duration: 0.5 }}
                 >
-                  <Link 
-                    href={banner.cta_link}
+                  <a
+                    href={wa(waMessages.offer(banner.headline, banner.badge_text))}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="bg-teal hover:bg-teal-dark text-white font-bold py-1.5 px-4 sm:py-2 sm:px-6 rounded-lg shadow-md hover:shadow-lg transition-all duration-300 whitespace-nowrap text-[10px] sm:text-xs inline-block"
                   >
                     {banner.cta_text}
-                  </Link>
+                  </a>
                 </motion.div>
               </AnimatePresence>
             </div>
           </div>
-          
+
           {/* Banner Indicators (Dots) */}
           {banners.length > 1 && (
             <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-1.5 z-20">
@@ -226,8 +230,8 @@ export default function PromoBanner({ banners }: PromoBannerProps) {
                     setCurrentImageIndex(0);
                   }}
                   className={`w-2 h-2 rounded-full transition-all duration-300 ${
-                    currentBannerIndex === idx 
-                      ? 'bg-white w-4' 
+                    currentBannerIndex === idx
+                      ? 'bg-white w-4'
                       : 'bg-white/40 hover:bg-white/60'
                   }`}
                   aria-label={`Go to banner ${idx + 1}`}

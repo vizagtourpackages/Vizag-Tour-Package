@@ -100,13 +100,13 @@ export function HeroPanel({ initial, packages }: { initial: Record<string, strin
     <form onSubmit={e => { e.preventDefault(); run(v) }} className={card + ' space-y-6'}>
       <div>
         <h2 className="text-xl font-bold text-gray-900">Home hero</h2>
-        <p className="text-sm text-gray-500 mt-1">The large arch image shows a package with its description. Set it to “Automatic” to upload your own image instead (Image 1). The two smaller images can point anywhere you like.</p>
+        <p className="text-sm text-gray-500 mt-1">The large arch image shows a package with its description. To upload your own image instead, choose “No package” and add Image 1. The two smaller images can point anywhere you like.</p>
       </div>
 
       <div>
         <label className={label}>First (large) image – package</label>
         <select className={input} value={v.hero_package_id} onChange={e => setV({ ...v, hero_package_id: e.target.value })}>
-          <option value="">Automatic (first featured package)</option>
+          <option value="">No package: upload my own image (Image 1 below)</option>
           {packages.map(p => <option key={p.id} value={p.id}>{p.title}</option>)}
         </select>
       </div>

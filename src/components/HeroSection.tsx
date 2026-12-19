@@ -21,9 +21,7 @@ export interface HeroTile {
   description?: string;
 }
 
-const destinations = ["Vizag city sightseeing", "Araku Valley", "Lambasingi", "Vanjangi", "Maredumilli", "Devotional tour", "Other places"];
-
-export default function HeroSection({ tiles = [] }: { tiles?: HeroTile[] }) {
+export default function HeroSection({ tiles = [], packages = [] }: { tiles?: HeroTile[]; packages?: string[] }) {
   const { openBooking } = useBooking();
 
   const [dest, setDest] = useState<string[]>([]);
@@ -42,7 +40,7 @@ export default function HeroSection({ tiles = [] }: { tiles?: HeroTile[] }) {
   const plan = (e: React.FormEvent) => {
     e.preventDefault();
     openBooking("package", {
-      title: `Custom trip: ${dest.length ? dest.join(", ") : "Not decided yet"}`,
+      title: dest.length ? dest.join(", ") : "Custom trip",
       isCustomEnquiry: true,
       prefill: { date, guests },
     });
@@ -107,7 +105,7 @@ export default function HeroSection({ tiles = [] }: { tiles?: HeroTile[] }) {
             aria-label="Plan your trip"
           >
             <div className="grid gap-2 sm:grid-cols-[minmax(0,1.5fr)_minmax(0,1.25fr)_auto]">
-              <DestinationMultiSelect options={destinations} value={dest} onChange={setDest} label="Package" />
+              <DestinationMultiSelect options={[...packages, "Custom trip"]} value={dest} onChange={setDest} label="Package" />
               <label className="flex items-center gap-3 rounded-2xl bg-sand/60 px-4 py-3 transition-colors focus-within:bg-sand focus-within:ring-2 focus-within:ring-coral/40">
                 <span className="min-w-0 flex-1">
                   <span className="block text-[0.64rem] font-bold uppercase tracking-wider text-charcoal/45">When?</span>

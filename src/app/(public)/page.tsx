@@ -46,6 +46,7 @@ export default async function Home() {
     { data: dbHillStations },
     { data: dbNewsOffers },
     { data: dbTravels },
+    { data: allPackages },
   ] = await Promise.all([
     supabase
       .from('tour_packages')
@@ -103,6 +104,7 @@ export default async function Home() {
       .select('*')
       .eq('is_published', true)
       .order('display_order', { ascending: true }),
+    supabase.from('tour_packages').select('title, display_order').eq('is_published', true).order('created_at', { ascending: false }),
   ]);
 
   const dbPackages = await withDisplayPrices(supabase, homePackages || []);
@@ -268,7 +270,7 @@ export default async function Home() {
   return (
     <>
       {/* 1. Home/Hero section */}
-      <HeroSection tiles={heroTiles} />
+      <HeroSection tiles={heroTiles} packages={sortByDisplayOrder(allPackages || []).map((p: any) => p.title)} />
 
       <Marquee />
 
@@ -537,7 +539,7 @@ export default async function Home() {
             subtitle="Stay updated with the latest Vizag travel news, new tour packages, seasonal offers, special deals, and exciting travel opportunities from Vizag to Araku, Vanjangi, Lambasingi, and beyond."
             light
           />
-          <div className="grid grid-cols-1 lg:grid-cols-[1fr,1px,1fr] gap-8 lg:gap-12 mt-16">
+          <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_1px_minmax(0,1fr)] gap-8 lg:gap-12 mt-16">
             <ScrollReveal delay={0.2} className="w-full min-w-0">
               <div className="w-full">
                 <div className="flex items-center gap-4 mb-8 border-b border-white/10 pb-4">

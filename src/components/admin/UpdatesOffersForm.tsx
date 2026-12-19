@@ -6,12 +6,16 @@ import ImageUpload from './ImageUpload'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import RichTextField from './RichTextField'
+import DateInput from '@/components/forms/DateInput'
+import { formatDate } from '@/lib/format'
 
 export default function UpdatesOffersForm({ initialData, id }: { initialData?: any, id: string }) {
   const [imageUrl, setImageUrl] = useState(initialData?.image_url || '')
   const [loading, setLoading] = useState(false)
   const [type, setType] = useState<string>(initialData?.type || 'Offer')
   const isNews = type === 'News'
+  const [dateText, setDateText] = useState<string>(initialData?.date || '')
+  const [till, setTill] = useState('')
 
   const router = useRouter()
 
@@ -63,7 +67,11 @@ export default function UpdatesOffersForm({ initialData, id }: { initialData?: a
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Date (Optional)</label>
-              <input type="text" name="date" defaultValue={initialData?.date} placeholder="e.g. Valid till Oct 2026" className="w-full p-2.5 border rounded-lg" />
+              <input type="text" name="date" value={dateText} onChange={e => setDateText(e.target.value)} placeholder="e.g. Valid till 30/11/2026" className="w-full p-2.5 border rounded-lg" />
+              <div className="mt-2 flex items-center gap-2 text-xs text-gray-500">
+                <span className="shrink-0">Or pick the last day:</span>
+                <DateInput aria-label="Valid till" value={till} onChange={iso => { setTill(iso); if (iso) setDateText(`Valid till ${formatDate(iso)}`) }} className="rounded-lg border border-gray-300 p-2 text-sm" wrapperClassName="w-44" />
+              </div>
             </div>
 
             <div className="md:col-span-2">

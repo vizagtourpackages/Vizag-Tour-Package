@@ -4,6 +4,7 @@ import { sortByDisplayOrder } from "@/lib/content";
 import SectionHeading from "./SectionHeading";
 import ScrollReveal from "./ScrollReveal";
 import NewsPromoCard from "./NewsPromoCard";
+import ScrollCarousel from "./ScrollCarousel";
 
 export default async function LatestUpdatesSection() {
   const supabase = await createClient();
@@ -45,20 +46,20 @@ export default async function LatestUpdatesSection() {
           subtitle="Stay updated with the latest Vizag travel news, new tour packages, seasonal offers, special deals, and exciting travel opportunities from Vizag to Araku, Vanjangi, Lambasingi, and beyond."
           light
         />
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr,1px,1fr] gap-8 lg:gap-12 mt-16">
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_1px_minmax(0,1fr)] gap-8 lg:gap-12 mt-16">
           <ScrollReveal delay={0.2} className="w-full min-w-0">
             <div className="w-full">
               <div className="flex items-center gap-4 mb-8 border-b border-white/10 pb-4">
                 <h3 className="text-2xl font-heading font-bold text-white tracking-tight">Special Promotions</h3>
                 <span className="badge bg-coral/20 text-coral border border-coral/30 tracking-widest text-[10px]">LIMITED</span>
               </div>
-              <div className="flex gap-5 overflow-x-auto snap-x snap-mandatory hide-scrollbar pb-4 -mx-4 px-4 lg:mx-0 lg:px-0">
+              <ScrollCarousel>
                 {displayPromotions.map((promo) => (
                   <div key={promo.id} className="w-[85vw] max-w-[300px] lg:max-w-none lg:w-[85%] shrink-0 snap-start">
                     <NewsPromoCard item={promo} />
                   </div>
                 ))}
-              </div>
+              </ScrollCarousel>
             </div>
           </ScrollReveal>
 
@@ -71,13 +72,13 @@ export default async function LatestUpdatesSection() {
                 <h3 className="text-2xl font-heading font-bold text-white tracking-tight">Travel News</h3>
                 <span className="badge bg-teal/20 text-teal border border-teal/30 tracking-widest text-[10px]">UPDATES</span>
               </div>
-              <div className="flex gap-5 overflow-x-auto snap-x snap-mandatory hide-scrollbar pb-4 -mx-4 px-4 lg:mx-0 lg:px-0">
+              <ScrollCarousel>
                 {displayNews.map((news) => (
                   <div key={news.id} className="w-[85vw] max-w-[300px] lg:max-w-none lg:w-[85%] shrink-0 snap-start">
                     <NewsPromoCard item={news} />
                   </div>
                 ))}
-              </div>
+              </ScrollCarousel>
             </div>
           </ScrollReveal>
         </div>

@@ -58,7 +58,8 @@ export default function DestinationMultiSelect({
         <div
           role="listbox"
           aria-multiselectable="true"
-          className="absolute left-0 right-0 top-[calc(100%+8px)] z-30 overflow-hidden rounded-2xl border border-ocean/10 bg-white p-1.5 shadow-[0_24px_50px_-18px_rgba(10,42,77,.45)]"
+          data-lenis-prevent
+          className="absolute left-0 right-0 top-[calc(100%+8px)] z-30 max-h-72 overflow-y-auto overscroll-contain rounded-2xl border border-ocean/10 bg-white p-1.5 shadow-[0_24px_50px_-18px_rgba(10,42,77,.45)]"
         >
           {options.map((o) => {
             const on = value.includes(o);
