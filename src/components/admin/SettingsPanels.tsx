@@ -242,12 +242,11 @@ export function OffersPanel({ initial }: { initial: Offer[] }) {
   const [rows, setRows] = useState<Offer[]>(initial)
   const { pending, saved, error, run } = useSave()
   const upd = (i: number, p: Partial<Offer>) => setRows(rows.map((r, k) => (k === i ? { ...r, ...p } : r)))
-  const move = (i: number, by: number) => { const n = [...rows]; [n[i], n[i + by]] = [n[i + by], n[i]]; setRows(n) }
   return (
     <form onSubmit={e => { e.preventDefault(); run({ offer_items: JSON.stringify(rows.filter(r => r.title.trim())) }) }} className={card + ' space-y-4'}>
       <div>
         <h2 className="text-xl font-bold text-gray-900">What we offer</h2>
-        <p className="text-sm text-gray-500 mt-1">The service cards on the home page. Edit the words, change the icon, reorder or remove them.</p>
+        <p className="text-sm text-gray-500 mt-1">The service cards on the home page. Edit the words, change the icon, add or remove cards.</p>
       </div>
       <ol className="space-y-3">
         {rows.map((r, i) => (
@@ -259,8 +258,6 @@ export function OffersPanel({ initial }: { initial: Offer[] }) {
             </div>
             <div><label className={label} htmlFor={`o-d-${i}`}>Description</label><textarea id={`o-d-${i}`} rows={2} className={input} value={r.description} onChange={e => upd(i, { description: e.target.value })} /></div>
             <div className="flex gap-2 text-sm">
-              <button type="button" disabled={i === 0} onClick={() => move(i, -1)} className="rounded border px-3 py-1.5 disabled:opacity-40">Move up</button>
-              <button type="button" disabled={i === rows.length - 1} onClick={() => move(i, 1)} className="rounded border px-3 py-1.5 disabled:opacity-40">Move down</button>
               <button type="button" onClick={() => setRows(rows.filter((_, k) => k !== i))} className="rounded border px-3 py-1.5 text-red-600">Remove</button>
             </div>
           </li>
