@@ -5,7 +5,7 @@ import { MapPin, Phone, Mail } from "lucide-react";
 import { Reveal } from "@/components/Motion";
 import SectionHeading from "@/components/SectionHeading";
 import { submitCustomEnquiry } from "@/app/actions/booking";
-import { waMessages } from "@/lib/whatsapp";
+import { hello, waMessages } from "@/lib/whatsapp";
 import { FormError, FormSuccess, PhoneInput, SelectInput, SubmitButton, TextArea, TextInput } from "@/components/forms/Fields";
 import { useSite } from "@/components/SiteProvider";
 
@@ -50,7 +50,8 @@ export default function ContactPage() {
       return;
     }
 
-    const text = `Hi! I have a question — ${subject}.
+    const text = `${hello}
+I have a question: ${subject}.
 Name: ${name.trim()}
 Mobile: +91 ${phone}${email ? `\nEmail: ${email}` : ""}
 Message: ${message}`;

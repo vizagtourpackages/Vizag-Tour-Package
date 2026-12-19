@@ -5,9 +5,7 @@ import PackageCard from "@/components/PackageCard";
 import HotelCard from "@/components/HotelCard";
 import PlaceholderImage from "@/components/PlaceholderImage";
 import DestinationTabs from "@/components/DestinationTabs";
-import EnquirySidebar from "@/components/EnquirySidebar";
 import RichContent from "@/components/RichContent";
-import ReadMore from "@/components/ReadMore";
 import DestinationWeather from "@/components/DestinationWeather";
 import { defaultDestination, type DestinationSlug } from "@/lib/destinations";
 import { waMessages, waUrl } from "@/lib/whatsapp";
@@ -110,6 +108,7 @@ export default async function DestinationView({ slug }: { slug: DestinationSlug 
     people: pkg.people,
     badge: pkg.badge,
     highlights: pkg.highlights,
+    destination_tags: pkg.destination_tags,
     includes: pkg.includes,
     excludes: pkg.excludes,
     category: pkg.category,
@@ -144,7 +143,7 @@ export default async function DestinationView({ slug }: { slug: DestinationSlug 
 
       {row.content && (
         <ScrollReveal direction="up">
-          <ReadMore collapsed="16rem" className="mb-10"><RichContent html={row.content} /></ReadMore>
+          <RichContent html={row.content} className="mb-10" />
         </ScrollReveal>
       )}
 
@@ -201,7 +200,7 @@ export default async function DestinationView({ slug }: { slug: DestinationSlug 
         subtitle="Choose from our specially crafted itineraries to experience the best of this destination."
       />
       {relatedPackages.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
+        <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
           {relatedPackages.map((pkg: any) => (
             <PackageCard key={pkg.id} pkg={pkg} />
           ))}
@@ -218,7 +217,7 @@ export default async function DestinationView({ slug }: { slug: DestinationSlug 
     <div>
       <SectionHeading title={`Hotels & Resorts in ${dest.name}`} subtitle="Comfortable stays selected just for you." />
       {mappedHotels.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
+        <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
           {mappedHotels.map((hotel: any) => (
             <HotelCard key={hotel.id} hotel={hotel} />
           ))}
@@ -233,61 +232,45 @@ export default async function DestinationView({ slug }: { slug: DestinationSlug 
 
   return (
     <div className="bg-warm-white min-h-screen">
-      {/* Destination Hero */}
-      <section className="relative -mt-[72px] pt-[104px] pb-14 lg:pb-20 overflow-hidden rounded-b-[40px] shadow-sm">
+      {/* title on the left, key facts and weather on the right */}
+      <section className="relative -mt-[72px] overflow-hidden rounded-b-[36px] pb-10 pt-[104px] shadow-sm lg:pb-14">
         <div className="absolute inset-0 bg-ocean">
           {heroImage ? (
-            <img src={heroImage} alt={dest.name} className="w-full h-full object-cover opacity-60 mix-blend-overlay" />
+            <img src={heroImage} alt="" className="h-full w-full object-cover opacity-50" />
           ) : (
-            <PlaceholderImage gradient={gradient} alt={dest.name} className="w-full h-full opacity-60 mix-blend-overlay" overlay />
+            <PlaceholderImage gradient={gradient} alt={dest.name} className="h-full w-full opacity-60 mix-blend-overlay" overlay />
           )}
-          <div className="absolute inset-0 bg-gradient-to-t from-ocean via-ocean/40 to-coral/20" />
+          <div className="absolute inset-0 bg-gradient-to-tr from-ocean via-ocean/75 to-ocean/30" />
         </div>
-        <div className="container-max relative z-10 text-center px-4 mt-8">
-          <ScrollReveal>
-            {dest.tagline && (
-              <span className="inline-flex badge bg-white/10 text-white backdrop-blur-md border border-white/20 mb-8 px-5 py-2.5 font-bold tracking-widest text-[10px] uppercase shadow-sm">
-                {dest.tagline}
-              </span>
-            )}
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-heading font-black text-white mb-4 leading-[1.1] tracking-tight drop-shadow-sm">
+        <div className="container-max relative z-10 mt-6 grid gap-8 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_420px] lg:items-center lg:gap-12 lg:px-8">
+          <div>
+            {dest.tagline && <p className="mb-4 inline-block rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-xs font-bold text-white">{dest.tagline}</p>}
+            <h1 className="font-heading font-black text-white">
               Explore <span className="text-sunset">{dest.name}</span>
             </h1>
-            <p className="text-base sm:text-lg text-white/80 max-w-2xl mx-auto leading-relaxed font-medium drop-shadow-sm">
-              <ReadMore light collapsed="4.8rem" className="[&_button]:mx-auto"><span className="block">{dest.description}</span></ReadMore>
-            </p>
-          </ScrollReveal>
+            <p className="mt-4 max-w-2xl text-pretty text-[1.02rem] leading-relaxed text-white/85">{dest.description}</p>
+          </div>
+          <aside aria-label={`${dest.name} at a glance`} className="space-y-4 rounded-[24px] bg-white p-5 shadow-float sm:p-6">
+            {infoItems.length > 0 && (
+              <dl className="space-y-3">
+                {infoItems.map(({ icon: Icon, label, value }) => (
+                  <div key={label} className="flex items-center gap-3">
+                    <span className="grid size-9 shrink-0 place-items-center rounded-full bg-sand text-ocean"><Icon size={17} aria-hidden /></span>
+                    <dt className="w-24 shrink-0 text-xs font-bold text-charcoal/55">{label}</dt>
+                    <dd className="min-w-0 text-sm font-bold text-charcoal">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+            <DestinationWeather slug={slug} />
+          </aside>
         </div>
       </section>
 
-      {/* Info Strip */}
-      <div className="relative z-20 -mt-10 mb-10 px-4 sm:px-6 lg:px-8">
-        <div className="container-max">
-          <div className="bg-white rounded-[24px] shadow-card border border-charcoal/5 p-2 max-w-4xl mx-auto">
-            <div className="flex flex-col sm:flex-row justify-center divide-y sm:divide-y-0 sm:divide-x divide-charcoal/5 py-4 w-full">
-              {infoItems.map(({ icon: Icon, label, value, hover }) => (
-                <div key={label} className="flex flex-col items-center py-4 sm:py-2 px-4 text-center group flex-1">
-                  <div className={`w-10 h-10 rounded-full bg-sand flex items-center justify-center mb-2 ${hover} group-hover:text-white transition-colors text-charcoal duration-500 shadow-sm border border-charcoal/5`}>
-                    <Icon size={20} />
-                  </div>
-                  <span className="text-[10px] text-charcoal/40 uppercase tracking-widest font-bold mb-1">{label}</span>
-                  <span className="text-charcoal font-bold text-base tracking-tight">{value}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
+      <div className="container-max mb-12 mt-10 px-4 sm:px-6 lg:px-8">
+        {overview}
+        <DestinationTabs packagesContent={packagesContent} hotelsContent={hotelsContent} />
       </div>
-
-      <DestinationWeather slug={slug} name={dest.name} />
-
-      {/* Overview inline + tabs (Packages / Hotels), with sticky enquiry sidebar */}
-      <EnquirySidebar context={dest.name}>
-        <div className="mt-6 mb-16">
-          {overview}
-          <DestinationTabs packagesContent={packagesContent} hotelsContent={hotelsContent} />
-        </div>
-      </EnquirySidebar>
 
       {/* CTA */}
       <section className="py-10 bg-ocean-gradient text-center px-4 relative overflow-hidden rounded-[24px] mx-4 sm:mx-6 lg:mx-8 mb-12 shadow-card">

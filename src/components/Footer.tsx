@@ -56,7 +56,7 @@ function LinkGroup({ title, links }: { title: string; links: { label: string; hr
 export default async function Footer() {
   const currentYear = new Date().getFullYear();
 
-  const { contact, socials } = await getSiteSettings();
+  const { contact, socials, footerDescription } = await getSiteSettings();
 
   // Popular packages: ones tagged "popular" first, then featured, then the rest in the admin's order
   const supabase = await createClient();
@@ -123,7 +123,7 @@ export default async function Footer() {
               <img src="/logo-card.jpg" alt={siteInfo.name} width={640} height={360} className="h-[76px] w-auto rounded-xl" loading="lazy" />
             </Link>
             <p className="mt-5 max-w-sm text-[0.92rem] leading-relaxed text-white/70">
-              A trusted local travel company in Visakhapatnam — sightseeing, devotional and hill-station tours, hotels, cabs and custom holidays at fixed, honest prices.
+              {footerDescription}
             </p>
             {socialList.length > 0 && (
               <ul className="mt-5 flex flex-wrap gap-2.5" aria-label="Follow us">

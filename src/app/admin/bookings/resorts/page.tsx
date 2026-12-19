@@ -1,7 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
-import { updateResortBookingStatus } from '@/app/actions/booking'
 import StatusBadge from '@/components/admin/StatusBadge'
-import StatusActions from '@/components/admin/StatusActions'
+import { AddBooking, RowControls } from '@/components/admin/BookingControls'
 import BookingFilter from '@/components/admin/BookingFilter'
 import { formatDate } from '@/lib/format'
 
@@ -22,7 +21,10 @@ export default async function ResortBookingsPage(props: { searchParams?: Promise
 
   return (
     <div>
-      <BookingFilter />
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <BookingFilter />
+        <AddBooking table="resort_bookings" />
+      </div>
       <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse">
@@ -67,7 +69,7 @@ export default async function ResortBookingsPage(props: { searchParams?: Promise
                     <StatusBadge status={booking.status} />
                   </td>
                   <td className="p-4 align-top text-right">
-                    <StatusActions id={booking.id} status={booking.status} updateAction={updateResortBookingStatus} />
+                    <RowControls table="resort_bookings" row={booking} />
                   </td>
                 </tr>
               ))

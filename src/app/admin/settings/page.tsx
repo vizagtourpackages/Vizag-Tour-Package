@@ -31,6 +31,7 @@ export default async function SettingsPage() {
           contact_email: settings.contact.email,
           contact_landline: settings.contact.landline,
           contact_address: settings.contact.address,
+          footer_description: settings.footerDescription,
         }}
       />
 
@@ -47,6 +48,8 @@ export default async function SettingsPage() {
       <HeroPanel
         initial={{
           hero_package_id: settings.hero.packageId,
+          hero_image_1: settings.hero.tile1.image,
+          hero_image_1_url: settings.hero.tile1.url,
           hero_image_2: settings.hero.tile2.image,
           hero_image_2_url: settings.hero.tile2.url,
           hero_image_3: settings.hero.tile3.image,

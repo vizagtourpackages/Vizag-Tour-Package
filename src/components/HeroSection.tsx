@@ -2,14 +2,14 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
-import { CalendarDays, Minus, Plus, Star, Users } from "lucide-react";
+import { ChevronDown, ChevronUp, Star, Users } from "lucide-react";
+import DateInput from "./forms/DateInput";
 import { siteInfo, stats } from "@/data/siteInfo";
 import CountUp from "./CountUp";
 import MobileTrustBanner from "./MobileTrustBanner";
 import DestinationMultiSelect from "./DestinationMultiSelect";
 import { useBooking } from "./booking/BookingContext";
-import { Arrow, ease } from "./Motion";
+import { Arrow } from "./Motion";
 
 export interface HeroTile {
   title: string;
@@ -26,7 +26,7 @@ const destinations = ["Vizag city sightseeing", "Araku Valley", "Lambasingi", "V
 export default function HeroSection({ tiles = [] }: { tiles?: HeroTile[] }) {
   const { openBooking } = useBooking();
 
-  const [dest, setDest] = useState<string[]>([destinations[0]]);
+  const [dest, setDest] = useState<string[]>([]);
   const [date, setDate] = useState("");
   const [guests, setGuests] = useState(2);
   const today = new Date().toISOString().split("T")[0];
@@ -60,10 +60,7 @@ export default function HeroSection({ tiles = [] }: { tiles?: HeroTile[] }) {
       <div className="mx-auto grid max-w-[1320px] items-center gap-12 px-5 pb-16 pt-10 sm:px-8 lg:grid-cols-[1.02fr_0.98fr] lg:gap-8 lg:pb-24 lg:pt-14">
         {/* ---------- Copy + planner ---------- */}
         <div className="relative z-10">
-          <motion.div
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, ease }}
+          <div
             className="inline-flex items-center gap-2.5 rounded-full border border-ocean/10 bg-white px-4 py-2 shadow-sm"
           >
             <span className="flex">
@@ -75,75 +72,64 @@ export default function HeroSection({ tiles = [] }: { tiles?: HeroTile[] }) {
               {siteInfo.googleReviews.rating} on Google
               <span className="font-medium text-charcoal/50"> · {siteInfo.googleReviews.count} reviews</span>
             </span>
-          </motion.div>
+          </div>
 
-          <h1 className="mt-6 font-heading text-[clamp(2.6rem,6.4vw,5.4rem)] leading-[1.02] text-ocean">
+          <h1 className="hero-title mt-6 font-heading text-[clamp(2.6rem,6.4vw,5.4rem)] leading-[1.02] text-ocean">
             {leadWords.map((w, k) => (
               <span key={k} className="inline-block overflow-hidden pb-[0.12em] align-bottom">
-                <motion.span
-                  initial={{ y: "115%" }}
-                  animate={{ y: 0 }}
-                  transition={{ duration: 1, delay: 0.15 + k * 0.1, ease }}
+                <span
                   className={`inline-block pr-[0.22em] ${k === leadWords.length - 1 ? "text-coral" : ""}`}
                 >
                   {w}
-                </motion.span>
+                </span>
               </span>
             ))}
             <br />
             <span className="inline-block overflow-hidden pb-[0.12em] align-bottom">
-              <motion.span
-                initial={{ y: "115%" }}
-                animate={{ y: 0 }}
-                transition={{ duration: 1, delay: 0.45, ease }}
+              <span
                 className="inline-block text-[0.55em] font-light text-ocean/70"
               >
                 {tail}
-              </motion.span>
+              </span>
             </span>
           </h1>
 
-          <motion.p
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.7, duration: 0.8, ease }}
+          <p
             className="mt-6 max-w-xl text-[1.04rem] leading-relaxed text-charcoal/70"
           >
             Discover the best Vizag Tour Packages with Araku Eco Stays &amp; Travels! Explore beautiful beaches, breathtaking Araku Valley Hills. We offer trusted Vizag Travels, affordable Araku tour packages, easy Vizag hotel booking, airport transfers.
-          </motion.p>
+          </p>
 
           {/* trip planner */}
-          <motion.form
+          <form
             onSubmit={plan}
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.85, duration: 0.8, ease }}
             className="mt-8 rounded-[28px] border border-ocean/10 bg-white p-3 shadow-[0_30px_70px_-30px_rgba(10,42,77,.35)]"
             aria-label="Plan your trip"
           >
-            <div className="grid gap-2 sm:grid-cols-[1.35fr_1fr_0.7fr]">
-              <DestinationMultiSelect options={destinations} value={dest} onChange={setDest} />
+            <div className="grid gap-2 sm:grid-cols-[minmax(0,1.5fr)_minmax(0,1.25fr)_auto]">
+              <DestinationMultiSelect options={destinations} value={dest} onChange={setDest} label="Package" />
               <label className="flex items-center gap-3 rounded-2xl bg-sand/60 px-4 py-3 transition-colors focus-within:bg-sand focus-within:ring-2 focus-within:ring-coral/40">
-                <CalendarDays size={18} className="shrink-0 text-coral" />
                 <span className="min-w-0 flex-1">
                   <span className="block text-[0.64rem] font-bold uppercase tracking-wider text-charcoal/45">When?</span>
-                  <input
-                    type="date"
+                  <DateInput
+                    aria-label="Travel date"
                     min={today}
                     value={date}
-                    onChange={(e) => setDate(e.target.value)}
-                    className="!min-h-0 !bg-transparent w-full bg-transparent text-base font-semibold text-ocean !outline-none focus-visible:!outline-none"
+                    onChange={setDate}
+                    className="!min-h-0 !bg-transparent bg-transparent text-base font-semibold text-ocean !outline-none focus-visible:!outline-none"
                   />
                 </span>
               </label>
               <div className="flex items-center gap-2 rounded-2xl bg-sand/60 px-4 py-3 focus-within:bg-sand focus-within:ring-2 focus-within:ring-coral/40">
                 <Users size={18} className="shrink-0 text-coral" aria-hidden />
-                <span className="min-w-0 flex-1">
+                <span className="min-w-[3.2rem] flex-1">
                   <label htmlFor="hero-guests" className="block text-[0.64rem] font-bold uppercase tracking-wider text-charcoal/65">Guests</label>
                   <output id="hero-guests" aria-live="polite" className="block text-base font-semibold tabular-nums text-ocean">{guests}</output>
                 </span>
-                <button type="button" aria-label="Fewer guests" disabled={guests <= 0} onClick={() => setGuests((g) => Math.max(0, g - 1))} className="grid size-9 shrink-0 place-items-center rounded-full border border-ocean/15 bg-white text-ocean disabled:opacity-35 active:scale-90"><Minus size={16} aria-hidden /></button>
-                <button type="button" aria-label="More guests" disabled={guests >= 40} onClick={() => setGuests((g) => Math.min(40, g + 1))} className="grid size-9 shrink-0 place-items-center rounded-full border border-ocean/15 bg-white text-ocean disabled:opacity-35 active:scale-90"><Plus size={16} aria-hidden /></button>
+                <span className="flex shrink-0 flex-col overflow-hidden rounded-xl border border-ocean/15 bg-white">
+                  <button type="button" aria-label="More guests" disabled={guests >= 40} onClick={() => setGuests((g) => Math.min(40, g + 1))} className="grid h-6 w-9 place-items-center text-ocean disabled:opacity-35 active:bg-sand"><ChevronUp size={15} aria-hidden /></button>
+                  <button type="button" aria-label="Fewer guests" disabled={guests <= 0} onClick={() => setGuests((g) => Math.max(0, g - 1))} className="grid h-6 w-9 place-items-center border-t border-ocean/10 text-ocean disabled:opacity-35 active:bg-sand"><ChevronDown size={15} aria-hidden /></button>
+                </span>
               </div>
             </div>
             <div className="mt-2 flex flex-col gap-2 sm:flex-row">
@@ -157,13 +143,10 @@ export default function HeroSection({ tiles = [] }: { tiles?: HeroTile[] }) {
                 Browse packages
               </Link>
             </div>
-          </motion.form>
+          </form>
 
           {/* proof */}
-          <motion.dl
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 1.1, duration: 0.8 }}
+          <dl
             className="mt-8 hidden grid-cols-4 gap-4 sm:grid"
           >
             {stats.map((s) => (
@@ -174,17 +157,14 @@ export default function HeroSection({ tiles = [] }: { tiles?: HeroTile[] }) {
                 <dd className="mt-1 text-[0.7rem] font-semibold uppercase tracking-wide text-charcoal/50">{s.label}</dd>
               </div>
             ))}
-          </motion.dl>
+          </dl>
         </div>
 
         {/* ---------- Image collage (clean images, no overlays) ---------- */}
         <div className="relative mx-auto w-full max-w-[560px] lg:max-w-none">
           <div className="grid grid-cols-[1.1fr_0.9fr] gap-4 sm:gap-5">
             {/* tall arch fills the full height of the two stacked tiles */}
-            <motion.div
-              initial={{ opacity: 0, y: 36 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3, duration: 1, ease }}
+            <div
               className="group relative row-span-2 min-h-[320px] overflow-hidden rounded-[50%_50%_28px_28px_/_26%_26%_28px_28px] bg-sand shadow-[0_40px_80px_-30px_rgba(10,42,77,.5)]"
             >
               <Link href={tiles[0]?.href || "/tour-packages"} aria-label={tiles[0]?.title || "Tour packages"} className="absolute inset-0">
@@ -194,7 +174,7 @@ export default function HeroSection({ tiles = [] }: { tiles?: HeroTile[] }) {
                   fetchPriority="high"
                   className="h-full w-full object-cover transition-transform duration-[1400ms] ease-[var(--ease-out)] group-hover:scale-105"
                 />
-                {tiles[0] && (
+                {tiles[0]?.title && (
                   <>
                     <div className="absolute inset-0 bg-gradient-to-t from-ocean/90 via-ocean/35 to-transparent" />
                     <div className="absolute inset-x-5 bottom-6 text-white sm:inset-x-8 sm:bottom-8">
@@ -229,29 +209,23 @@ export default function HeroSection({ tiles = [] }: { tiles?: HeroTile[] }) {
                   </>
                 )}
               </Link>
-            </motion.div>
+            </div>
 
-            <motion.div
-              initial={{ opacity: 0, y: 36 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.45, duration: 1, ease }}
+            <div
               className="group relative aspect-square overflow-hidden rounded-[28px] bg-sand shadow-[0_30px_60px_-28px_rgba(10,42,77,.45)]"
             >
               <Link href={tiles[1]?.href || "/tour-packages"} aria-label={tiles[1]?.title || "Tour packages"} className="absolute inset-0">
                 <img src={second} alt={tiles[1]?.title || ""} className="h-full w-full object-cover object-center transition-transform duration-[1400ms] ease-[var(--ease-out)] group-hover:scale-110" />
               </Link>
-            </motion.div>
+            </div>
 
-            <motion.div
-              initial={{ opacity: 0, y: 36 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.6, duration: 1, ease }}
+            <div
               className="group relative aspect-[4/5] overflow-hidden rounded-[28px] bg-sand shadow-[0_30px_60px_-28px_rgba(10,42,77,.45)]"
             >
               <Link href={tiles[2]?.href || "/tour-packages"} aria-label={tiles[2]?.title || "Tour packages"} className="absolute inset-0">
                 <img src={third} alt={tiles[2]?.title || ""} className="h-full w-full object-cover object-right transition-transform duration-[1400ms] ease-[var(--ease-out)] group-hover:scale-110" />
               </Link>
-            </motion.div>
+            </div>
           </div>
         </div>
       </div>

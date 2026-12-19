@@ -1,4 +1,5 @@
 'use client'
+import { hello } from '@/lib/whatsapp'
 import { useEffect, useState } from 'react'
 import { Users } from 'lucide-react'
 import { submitCabBooking } from '@/app/actions/booking'
@@ -9,6 +10,7 @@ import { FormError, FormSuccess, PhoneInput, SelectInput, Stepper, SubmitButton,
 import { useSite } from '@/components/SiteProvider'
 import { formatDate } from '@/lib/format'
 import { TRIP_TYPES, rupees } from '@/lib/fares'
+import { ACCOMMODATION_TYPES } from '@/lib/content'
 
 /** `data` is null (pick a vehicle), a vehicle, or `{ preset }` from a row of the fare table. */
 export default function CabBookingModal({ data, onClose }: { data: any; onClose: () => void }) {
@@ -40,6 +42,8 @@ export default function CabBookingModal({ data, onClose }: { data: any; onClose:
     endDate: '',
     adults: 2,
     kids: 0,
+    needStay: false,
+    stayType: 'Deluxe AC',
   })
   const set = (patch: Partial<typeof form>) => setForm((p) => ({ ...p, ...patch }))
 
@@ -68,6 +72,7 @@ export default function CabBookingModal({ data, onClose }: { data: any; onClose:
       form.tripType && `Trip type: ${form.tripType}`,
       form.places && `Places to visit: ${form.places}`,
       fare && `Listed fare: ${rupees(fare)}`,
+      form.needStay && `Accommodation needed: ${form.stayType}`,
     ].filter(Boolean)
     const booking = {
       full_name: form.fullName.trim(),
@@ -88,6 +93,7 @@ export default function CabBookingModal({ data, onClose }: { data: any; onClose:
     }
 
     const text = [
+      hello,
       'New Cab Booking Request',
       `Vehicle: ${booking.vehicle_type}`,
       `Name: ${booking.full_name}`,
@@ -99,6 +105,7 @@ export default function CabBookingModal({ data, onClose }: { data: any; onClose:
       `Dates: ${formatDate(booking.start_date)} to ${formatDate(booking.end_date)}`,
       `Passengers: ${booking.adults} Adults, ${booking.kids} Kids`,
       fare && `Listed fare: ${rupees(fare)}`,
+      form.needStay && `Accommodation needed: ${form.stayType}`,
     ].filter(Boolean).join('\n')
     setDone(text)
     setLoading(false)
@@ -192,6 +199,18 @@ export default function CabBookingModal({ data, onClose }: { data: any; onClose:
         <div className="grid grid-cols-2 gap-3">
           <Stepper label="Adults" required min={1} value={form.adults} onChange={(n) => set({ adults: n })} />
           <Stepper label="Kids" min={0} value={form.kids} onChange={(n) => set({ kids: n })} />
+        </div>
+
+        <div>
+          <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm font-semibold text-ocean">
+            <input type="checkbox" checked={form.needStay} onChange={(e) => set({ needStay: e.target.checked })} className="size-5 rounded border-ocean/30 accent-coral" />
+            I am also looking for accommodation
+          </label>
+          {form.needStay && (
+            <SelectInput label="Accommodation type" className="mt-2" value={form.stayType} onChange={(e) => set({ stayType: e.target.value })}>
+              {ACCOMMODATION_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
+            </SelectInput>
+          )}
         </div>
 
         <SubmitButton loading={loading}>Send booking request</SubmitButton>

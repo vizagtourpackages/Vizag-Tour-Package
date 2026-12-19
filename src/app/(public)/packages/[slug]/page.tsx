@@ -7,6 +7,7 @@ import PackageBookingSidebar from "@/components/booking/PackageBookingSidebar";
 import PackageTabs from "@/components/PackageTabs";
 import ReadMore from "@/components/ReadMore";
 import StayOptions from "@/components/booking/StayOptions";
+import PrivateCabCard from "@/components/PrivateCabCard";
 import { applyDisplayPrice, buildStayOptions, withDisplayPrices } from "@/lib/stay";
 import { stayLegs } from "@/lib/areas";
 import ScrollCarousel from "@/components/ScrollCarousel";
@@ -181,6 +182,8 @@ export default async function PackageDetailPage({ params }: { params: Promise<{ 
             </div>
 
             {/* Choose Your Stay (from hotels attached to the package) */}
+            <PrivateCabCard />
+
             <StayOptions pkg={pkg} options={stayOptions} legs={stayLegs(pkg.stay_plan)} />
 
             {/* Custom rate plans (legacy) – only when no hotels are attached */}
@@ -301,6 +304,7 @@ export default async function PackageDetailPage({ params }: { params: Promise<{ 
                       people: p.people,
                       badge: p.badge,
                       highlights: p.highlights || [],
+                      destination_tags: p.destination_tags || [],
                       includes: p.includes || [],
                       excludes: p.excludes || [],
                       category: p.category as any,

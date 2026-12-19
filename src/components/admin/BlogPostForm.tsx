@@ -6,6 +6,7 @@ import { AlertTriangle, CheckCircle2, Loader2 } from 'lucide-react'
 import { saveBlogPost } from '@/app/admin/blog/actions'
 import ImageUpload from './ImageUpload'
 import RichTextField from './RichTextField'
+import DateTimeInput from './DateTimeInput'
 import { readingMinutes, slugify, stripHtml } from '@/lib/content'
 
 const SITE = (process.env.NEXT_PUBLIC_SITE_URL || 'https://vizagtourpackages.com').replace(/\/$/, '')
@@ -206,7 +207,7 @@ export default function BlogPostForm({ initialData, id, categories = [] }: { ini
           </label>
           <div>
             <label className={lab}>Publish date &amp; time</label>
-            <input type="datetime-local" name="published_at" defaultValue={toLocalInput(initialData?.published_at)} className={input} />
+            <DateTimeInput name="published_at" defaultValue={toLocalInput(initialData?.published_at)} />
             <p className="text-xs text-gray-500 mt-1">Leave empty to publish now. A future date schedules the post — it appears automatically at that time.</p>
           </div>
         </div>

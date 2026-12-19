@@ -21,10 +21,12 @@ export interface SiteSettings {
   socials: SocialLinks;
   hero: {
     packageId: string;
+    tile1: { image: string; url: string };
     tile2: { image: string; url: string };
     tile3: { image: string; url: string };
   };
   blogSidebarIds: string[];
+  footerDescription: string;
   /** words in the scrolling ribbon under the home hero, and their size */
   marquee: { items: string[]; size: "xs" | "sm" | "md" };
   /** "What we offer" cards on the home page */
@@ -63,6 +65,9 @@ export const SETTING_KEYS = {
   social_x: "social_x",
   social_linkedin: "social_linkedin",
   hero_package_id: "hero_package_id",
+  hero_image_1: "hero_image_1",
+  hero_image_1_url: "hero_image_1_url",
+  footer_description: "footer_description",
   hero_image_2: "hero_image_2",
   hero_image_2_url: "hero_image_2_url",
   hero_image_3: "hero_image_3",
@@ -85,7 +90,8 @@ export const DEFAULT_SETTINGS: SiteSettings = {
     landline: siteInfo.landline,
   },
   socials: { facebook: "", instagram: "", youtube: "", x: "", linkedin: "" },
-  hero: { packageId: "", tile2: { image: "", url: "" }, tile3: { image: "", url: "" } },
+  hero: { packageId: "", tile1: { image: "", url: "" }, tile2: { image: "", url: "" }, tile3: { image: "", url: "" } },
+  footerDescription: "A trusted local travel company in Visakhapatnam — sightseeing, devotional and hill-station tours, hotels, cabs and custom holidays at fixed, honest prices.",
   blogSidebarIds: [],
   marquee: { items: DEFAULT_MARQUEE, size: "sm" },
   offers: DEFAULT_OFFERS,
@@ -142,10 +148,12 @@ export async function readSettings(supabase: { from: (table: string) => any }): 
       },
       hero: {
         packageId: get(SETTING_KEYS.hero_package_id),
+        tile1: { image: get(SETTING_KEYS.hero_image_1), url: get(SETTING_KEYS.hero_image_1_url) },
         tile2: { image: get(SETTING_KEYS.hero_image_2), url: get(SETTING_KEYS.hero_image_2_url) },
         tile3: { image: get(SETTING_KEYS.hero_image_3), url: get(SETTING_KEYS.hero_image_3_url) },
       },
       blogSidebarIds: parseIds(get(SETTING_KEYS.blog_sidebar_packages)),
+      footerDescription: get(SETTING_KEYS.footer_description, d.footerDescription),
       marquee: {
         items: get(SETTING_KEYS.marquee_items) ? get(SETTING_KEYS.marquee_items).split(/\r?\n/).map((t) => t.trim()).filter(Boolean) : d.marquee.items,
         size: (["xs", "sm", "md"].includes(get(SETTING_KEYS.marquee_size)) ? get(SETTING_KEYS.marquee_size) : "sm") as "xs" | "sm" | "md",

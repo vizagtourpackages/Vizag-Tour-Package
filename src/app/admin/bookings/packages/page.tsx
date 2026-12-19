@@ -1,7 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
-import { updatePackageBookingStatus } from '@/app/actions/booking'
 import StatusBadge from '@/components/admin/StatusBadge'
-import StatusActions from '@/components/admin/StatusActions'
+import { AddBooking, RowControls } from '@/components/admin/BookingControls'
 import BookingFilter from '@/components/admin/BookingFilter'
 import { formatDate } from '@/lib/format'
 
@@ -22,7 +21,10 @@ export default async function PackageBookingsPage(props: { searchParams?: Promis
 
   return (
     <div>
-      <BookingFilter />
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <BookingFilter />
+        <AddBooking table="package_bookings" />
+      </div>
       <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse">
@@ -57,7 +59,7 @@ export default async function PackageBookingsPage(props: { searchParams?: Promis
                     <p className="text-xs text-gray-500 mt-1">Vehicle: {booking.vehicle_preference}</p>
                     <p className="text-xs text-gray-500 mt-1">Acc: {booking.accommodation_type}</p>
                     {booking.special_requests && (
-                      <p className="text-xs text-gray-400 mt-2 italic max-w-xs truncate">"{booking.special_requests}"</p>
+                      <p className="text-xs text-gray-400 mt-2 italic max-w-xs whitespace-pre-line">"{booking.special_requests}"</p>
                     )}
                   </td>
                   <td className="p-4 align-top">
@@ -68,7 +70,7 @@ export default async function PackageBookingsPage(props: { searchParams?: Promis
                     <StatusBadge status={booking.status} />
                   </td>
                   <td className="p-4 align-top text-right">
-                    <StatusActions id={booking.id} status={booking.status} updateAction={updatePackageBookingStatus} />
+                    <RowControls table="package_bookings" row={booking} />
                   </td>
                 </tr>
               ))

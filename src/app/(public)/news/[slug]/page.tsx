@@ -4,9 +4,12 @@ import type { Metadata } from "next";
 import { createPublicClient as createClient } from "@/lib/supabase/public";
 import RichContent from "@/components/RichContent";
 
-async function getNews(slug: string) {
-  const { data } = await createClient().from("latest_updates_offers").select("*").eq("slug", slug).eq("type", "News").eq("is_published", true).maybeSingle();
-  return data;
+// by page address, or by id for items saved before addresses existed
+async function getNews(key: string) {
+  const find = (column: "slug" | "id") => createClient().from("latest_updates_offers").select("*").eq(column, key).eq("type", "News").eq("is_published", true).maybeSingle();
+  const bySlug = await find("slug");
+  if (bySlug.data) return bySlug.data;
+  return /^[0-9a-f-]{36}$/i.test(key) ? (await find("id")).data : null;
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {

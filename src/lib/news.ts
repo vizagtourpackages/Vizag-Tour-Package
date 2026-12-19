@@ -9,6 +9,6 @@ export function mapNewsOffer(item: any) {
     date: item.date as string,
     imageUrl: item.image_url as string,
     linkText: (item.link_text as string) || (item.type === "News" ? "Read more" : "Claim this offer"),
-    href: item.type === "News" && item.slug ? `/news/${item.slug}` : ((item.href as string) || ""),
+    href: item.type === "News" ? `/news/${item.slug || item.id}` : ((item.href as string) || ""),
   };
 }

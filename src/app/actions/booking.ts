@@ -51,27 +51,6 @@ export async function submitCabBooking(data: any) {
   return { success: true }
 }
 
-export async function updatePackageBookingStatus(id: string, status: string) {
-  const supabase = await createClient()
-  await supabase.from('package_bookings').update({ status }).eq('id', id)
-  revalidatePath('/admin/layout')
-  revalidatePath('/admin/bookings/packages')
-}
-
-export async function updateResortBookingStatus(id: string, status: string) {
-  const supabase = await createClient()
-  await supabase.from('resort_bookings').update({ status }).eq('id', id)
-  revalidatePath('/admin/layout')
-  revalidatePath('/admin/bookings/resorts')
-}
-
-export async function updateCabBookingStatus(id: string, status: string) {
-  const supabase = await createClient()
-  await supabase.from('cab_bookings').update({ status }).eq('id', id)
-  revalidatePath('/admin/layout')
-  revalidatePath('/admin/bookings/cabs')
-}
-
 export async function submitCustomEnquiry(data: any) {
   const supabase = await createClient()
   const { error } = await supabase.from('custom_enquiries').insert([{
@@ -86,11 +65,4 @@ export async function submitCustomEnquiry(data: any) {
 
   revalidatePath('/admin/bookings/custom-enquiries')
   return { success: true }
-}
-
-export async function updateCustomEnquiryStatus(id: string, status: string) {
-  const supabase = await createClient()
-  await supabase.from('custom_enquiries').update({ status }).eq('id', id)
-  revalidatePath('/admin/layout')
-  revalidatePath('/admin/bookings/custom-enquiries')
 }

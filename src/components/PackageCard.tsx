@@ -24,7 +24,7 @@ export default function PackageCard({ pkg }: PackageCardProps) {
     pkg.originalPrice && pkg.originalPrice > pkg.price
       ? Math.round(((pkg.originalPrice - pkg.price) / pkg.originalPrice) * 100)
       : 0;
-  const route = (pkg.highlights || []).slice(0, 3);
+  const route = (pkg.destination_tags?.length ? pkg.destination_tags : pkg.highlights || []).slice(0, 3);
   const showBadge = pkg.badge && !pkg.badge.match(/\d+\s*[DN]/i);
 
   return (

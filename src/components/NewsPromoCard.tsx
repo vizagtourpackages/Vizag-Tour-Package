@@ -12,6 +12,7 @@ export interface NewsPromoData {
   description: string;
   date: string;
   imageUrl: string;
+  badgeText?: string;
   linkText: string;
   href: string;
 }
@@ -42,7 +43,7 @@ export default function NewsPromoCard({ item }: { item: NewsPromoData }) {
             item.href ? <Link href={item.href} className={cta}>{item.linkText} {Arrow}</Link> : null
           ) : (
             // offers have no target page: they open WhatsApp with the offer title filled in
-            <a href={wa(waMessages.offer(item.title))} target="_blank" rel="noopener noreferrer" className={cta}>{item.linkText} {Arrow}</a>
+            <a href={wa(waMessages.offer(item.title, item.badgeText, item.date))} target="_blank" rel="noopener noreferrer" className={cta}>{item.linkText} {Arrow}</a>
           )}
         </div>
       </div>

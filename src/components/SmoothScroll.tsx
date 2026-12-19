@@ -13,7 +13,8 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     // lerp follows the wheel closely, so it feels smooth without trailing behind
-    const lenis = new Lenis({ lerp: 0.14 });
+    const lenis = new Lenis({ lerp: 0.14, allowNestedScroll: true });
+    (window as any).__lenis = lenis;
     let raf = 0;
     const loop = (t: number) => {
       lenis.raf(t);
@@ -23,6 +24,7 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
     return () => {
       cancelAnimationFrame(raf);
       lenis.destroy();
+      delete (window as any).__lenis;
     };
   }, []);
   return <>{children}</>;

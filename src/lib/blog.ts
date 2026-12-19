@@ -1,5 +1,5 @@
 import { createPublicClient as createClient } from "@/lib/supabase/public";
-import { nowToTheMinute } from "@/lib/format";
+import { formatDate, nowToTheMinute } from "@/lib/format";
 
 export interface BlogPost {
   id: string;
@@ -79,5 +79,5 @@ export async function blogCategories(): Promise<string[]> {
 }
 
 export function postDate(post: Pick<BlogPost, "published_at" | "created_at">): string {
-  return new Date(post.published_at || post.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
+  return formatDate(post.published_at || post.created_at);
 }

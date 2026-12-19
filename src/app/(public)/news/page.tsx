@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default async function NewsIndexPage() {
   const supabase = createClient();
   const { data } = await supabase.from("latest_updates_offers").select("*").eq("is_published", true).eq("type", "News").order("created_at", { ascending: false });
-  const items = sortByDisplayOrder(data || []).filter((n: any) => n.slug);
+  const items = sortByDisplayOrder(data || []);
 
   return (
     <div className="bg-warm-white pb-20">
@@ -22,7 +22,7 @@ export default async function NewsIndexPage() {
       </section>
       <div className="container-max grid gap-6 px-4 sm:grid-cols-2 sm:px-6 lg:grid-cols-3 lg:px-8">
         {items.map((n: any) => (
-          <Link key={n.id} href={`/news/${n.slug}`} className="group overflow-hidden rounded-[26px] border border-ocean/8 bg-white shadow-card transition-shadow hover:shadow-card-hover">
+          <Link key={n.id} href={`/news/${n.slug || n.id}`} className="group overflow-hidden rounded-[26px] border border-ocean/8 bg-white shadow-card transition-shadow hover:shadow-card-hover">
             <div className="aspect-[16/10] bg-sand">{n.image_url && <img src={n.image_url} alt="" loading="lazy" className="h-full w-full object-cover" />}</div>
             <div className="p-5">
               {n.date && <p className="text-xs font-semibold text-charcoal/60">{n.date}</p>}

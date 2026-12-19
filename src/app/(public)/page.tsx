@@ -34,30 +34,78 @@ export const generateMetadata = () => pageMetadata("home");
 
 export default async function Home() {
   const supabase = await createClient();
-  const { data: homePackages } = await supabase
-    .from('tour_packages')
-    .select('*')
-    .eq('is_published', true)
-    .eq('show_on_home', true)
-    .order('home_order', { ascending: true })
-    .order('created_at', { ascending: false });
+  // one round trip for the whole page instead of one per list
+  const [
+    { data: homePackages },
+    { data: dbEvents },
+    { data: dbHotels },
+    { data: dbGuides },
+    { data: dbFaqs },
+    { data: dbDestinations },
+    { data: dbPlaces },
+    { data: dbHillStations },
+    { data: dbNewsOffers },
+    { data: dbTravels },
+  ] = await Promise.all([
+    supabase
+      .from('tour_packages')
+      .select('*')
+      .eq('is_published', true)
+      .eq('show_on_home', true)
+      .order('home_order', { ascending: true })
+      .order('created_at', { ascending: false }),
+    supabase
+      .from('upcoming_events')
+      .select('*')
+      .eq('is_published', true)
+      .order('created_at', { ascending: false })
+      .limit(6),
+    supabase
+      .from('hotels_resorts')
+      .select('*')
+      .eq('is_published', true)
+      .eq('show_on_home', true)
+      .order('home_order', { ascending: true })
+      .order('created_at', { ascending: false }),
+    supabase
+      .from('travel_guides')
+      .select('*')
+      .eq('is_published', true)
+      .order('created_at', { ascending: false })
+      .limit(6),
+    supabase
+      .from('faqs')
+      .select('*')
+      .eq('is_published', true)
+      .order('created_at', { ascending: true }),
+    supabase
+      .from('top_destinations')
+      .select('*')
+      .eq('is_published', true)
+      .order('created_at', { ascending: false }),
+    supabase
+      .from('places_to_visit')
+      .select('*')
+      .eq('is_published', true)
+      .order('created_at', { ascending: false }),
+    supabase
+      .from('hill_station_escapes')
+      .select('*')
+      .eq('is_published', true)
+      .order('created_at', { ascending: false }),
+    supabase
+      .from('latest_updates_offers')
+      .select('*')
+      .eq('is_published', true)
+      .order('created_at', { ascending: false }),
+    supabase
+      .from('travels')
+      .select('*')
+      .eq('is_published', true)
+      .order('display_order', { ascending: true }),
+  ]);
 
   const dbPackages = await withDisplayPrices(supabase, homePackages || []);
-
-  const { data: dbEvents } = await supabase
-    .from('upcoming_events')
-    .select('*')
-    .eq('is_published', true)
-    .order('created_at', { ascending: false })
-    .limit(6);
-
-  const { data: dbHotels } = await supabase
-    .from('hotels_resorts')
-    .select('*')
-    .eq('is_published', true)
-    .eq('show_on_home', true)
-    .order('home_order', { ascending: true })
-    .order('created_at', { ascending: false });
 
   // Map DB rows to match the existing Event interface, with a fallback
   const displayEvents = dbEvents && dbEvents.length > 0
@@ -72,19 +120,6 @@ export default async function Home() {
       imageUrl: evt.image_url
     }))
     : [];
-
-  const { data: dbGuides } = await supabase
-    .from('travel_guides')
-    .select('*')
-    .eq('is_published', true)
-    .order('created_at', { ascending: false })
-    .limit(6);
-
-  const { data: dbFaqs } = await supabase
-    .from('faqs')
-    .select('*')
-    .eq('is_published', true)
-    .order('created_at', { ascending: true });
 
   const displayGuides = dbGuides && dbGuides.length > 0
     ? sortByDisplayOrder(dbGuides).map(guide => ({
@@ -105,36 +140,6 @@ export default async function Home() {
       a: faq.answer,
     }))
     : [];
-
-  const { data: dbDestinations } = await supabase
-    .from('top_destinations')
-    .select('*')
-    .eq('is_published', true)
-    .order('created_at', { ascending: false });
-
-  const { data: dbPlaces } = await supabase
-    .from('places_to_visit')
-    .select('*')
-    .eq('is_published', true)
-    .order('created_at', { ascending: false });
-
-  const { data: dbHillStations } = await supabase
-    .from('hill_station_escapes')
-    .select('*')
-    .eq('is_published', true)
-    .order('created_at', { ascending: false });
-
-  const { data: dbNewsOffers } = await supabase
-    .from('latest_updates_offers')
-    .select('*')
-    .eq('is_published', true)
-    .order('created_at', { ascending: false });
-
-  const { data: dbTravels } = await supabase
-    .from('travels')
-    .select('*')
-    .eq('is_published', true)
-    .order('display_order', { ascending: true });
 
   const displayDestinations = dbDestinations && dbDestinations.length > 0
     ? sortByDisplayOrder(dbDestinations).map(dest => ({
@@ -175,6 +180,7 @@ export default async function Home() {
       people: pkg.people,
       badge: pkg.badge,
       highlights: pkg.highlights,
+      destination_tags: pkg.destination_tags,
       includes: pkg.includes,
       excludes: pkg.excludes,
       category: pkg.category,
@@ -255,7 +261,9 @@ export default async function Home() {
   const spare = candidates.slice(1).map(pkgTile);
   const custom = (t: { image: string; url: string }, fallback: any) =>
     t.image ? { title: '', image: t.image, href: t.url || '/tour-packages' } : fallback;
-  const heroTiles = [first, custom(hero.tile2, spare[0]), custom(hero.tile3, spare[1])] as any[]; // positions matter: index 0 = arch, 1 and 2 = small tiles
+  // an uploaded first image is used only while no package is chosen
+  const arch = !hero.packageId && hero.tile1.image ? { title: '', image: hero.tile1.image, href: hero.tile1.url || '/tour-packages' } : first;
+  const heroTiles = [arch, custom(hero.tile2, spare[0]), custom(hero.tile3, spare[1])] as any[]; // positions matter: index 0 = arch, 1 and 2 = small tiles
 
   return (
     <>
@@ -443,7 +451,7 @@ export default async function Home() {
         <div className="container-max relative z-10">
           <SectionHeading
             kicker="Events"
-            title="Upcoming Activities & Events in Vizag (Visakhapatnam) – 2026"
+            title="Upcoming Activities & Events in Vizag (Visakhapatnam)"
             subtitle="Stay updated with Vizag’s upcoming festivals, cultural celebrations, tourism events, exhibitions, and special activities—then plan your perfect trip around them."
           />
           <ScrollReveal delay={0.2}>

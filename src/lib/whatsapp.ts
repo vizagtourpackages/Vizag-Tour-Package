@@ -11,7 +11,7 @@ export function waUrl(message?: string, number: string = DEFAULT_NUMBER): string
   return message ? `https://wa.me/${digits}?text=${encodeURIComponent(message)}` : `https://wa.me/${digits}`;
 }
 
-const hello = "Hello Vizag Tour Packages,";
+export const hello = "Hello Vizag Tour Packages,";
 
 /**
  * Ready-made messages so no WhatsApp button opens an empty chat.
@@ -27,7 +27,8 @@ export const waMessages = {
   package: (title: string) => `${hello}\nI'm interested in the "${title}" package.\nPlease share the itinerary, inclusions and availability for my dates.`,
   vehicle: (model: string) => `${hello}\nI'd like to book the ${model}.\nPlease share its availability and the fare for my trip.`,
   hotel: (name: string) => `${hello}\nI'd like to book a stay at ${name}.\nPlease share room availability and prices for my dates.`,
-  offer: (title: string) => `${hello}\nI saw the offer "${title}".\nPlease share the details and how I can avail it.`,
+  offer: (title: string, badge?: string, validity?: string) =>
+    `${hello}\nI'd like to claim this offer:\n"${title}"${badge ? `\nOffer: ${badge}` : ""}${validity ? `\nValidity: ${validity}` : ""}\nPlease share the price, what is included and how to book.`,
   fare: (journey: string, model: string) => `${hello}\nI'd like the fare for ${journey} in a ${model}.\nPlease confirm the price and availability.`,
   stay: (place: string) => `${hello}\nI'm looking for a stay in ${place}.\nPlease share available hotels and prices for my dates.`,
   trip: (what: string) => `${hello}\nI need ${what}.\nPlease share the available vehicles and a fixed quote.`,

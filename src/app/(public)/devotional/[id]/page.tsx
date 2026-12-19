@@ -1,5 +1,4 @@
 import { createPublicClient as createClient } from "@/lib/supabase/public";
-import Image from "next/image";
 import Link from "next/link";
 import { MapPin, ArrowLeft, Clock } from "lucide-react";
 import { Metadata } from "next";
@@ -74,100 +73,53 @@ export default async function DevotionalDetailPage({ params }: { params: Promise
   }
 
   const mainImageUrl = destination.image_url || '/placeholder.jpg';
+  const where = destination.location || (destination.distance_km ? `${destination.distance_km} from Vizag` : '');
 
   return (
-    <div className="bg-warm-white min-h-screen pb-24 font-sans">
-      {/* Hero Section */}
-      <div className="relative w-full h-[60vh] min-h-[450px] lg:h-[75vh]">
-        <Image
-          fill
-          src={mainImageUrl}
-          alt={destination.name}
-          className="object-cover"
-          priority
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-charcoal via-charcoal/50 to-transparent opacity-90"></div>
+    <div className="bg-warm-white pb-20">
+      <div className="container-max px-4 pt-6 sm:px-6 lg:px-8">
+        <Link href="/devotional" className="mb-5 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-ocean underline underline-offset-4">
+          <ArrowLeft size={16} aria-hidden /> All devotional tours
+        </Link>
 
-        {/* Top bar with back button */}
-        <div className="absolute top-6 sm:top-10 left-4 sm:left-8 z-20">
-          <Link href="/#devotional" className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md text-white px-5 py-2.5 rounded-full text-sm font-bold border border-white/20 shadow-sm transition-all hover:bg-white hover:text-charcoal group">
-            <ArrowLeft size={16} className="group-hover:-translate-x-1 transition-transform" /> Back
-          </Link>
-        </div>
-
-        <div className="absolute inset-0 flex flex-col justify-end pb-24 md:pb-36 pt-24 container-max z-10 px-4 sm:px-6 lg:px-8">
-          <div className="max-w-4xl">
-            <div className="flex items-center gap-3 mb-6 animate-fade-in-up">
-              <span className="inline-block bg-coral text-white text-xs font-black px-4 py-1.5 rounded-full tracking-widest uppercase shadow-lg shadow-coral/20">
-                {destination.category || 'Devotional Tour'}
-              </span>
-              <span className="inline-block bg-white/20 backdrop-blur-md border border-white/20 text-white text-xs font-black px-4 py-1.5 rounded-full tracking-widest uppercase">
-                Premium Vibe
-              </span>
-            </div>
-
-            <h1 className="text-4xl sm:text-5xl lg:text-7xl font-heading font-black text-white leading-[1.1] mb-6 tracking-tight drop-shadow-2xl animate-fade-in-up" style={{ animationDelay: '100ms' }}>
-              {destination.name}
-            </h1>
-
-            <div className="flex flex-wrap items-center gap-4 text-white/90 font-medium animate-fade-in-up" style={{ animationDelay: '200ms' }}>
-              {(destination.location || destination.distance_km) && (
-                <div className="flex items-center gap-2.5 bg-white/10 backdrop-blur-md border border-white/10 px-4 py-2 rounded-full shadow-sm">
-                  <MapPin size={18} className="text-coral" />
-                  <span className="text-sm tracking-wide">{destination.location || `${destination.distance_km} from Vizag`}</span>
-                </div>
-              )}
-              {destination.duration && (
-                <div className="flex items-center gap-2.5 bg-white/10 backdrop-blur-md border border-white/10 px-4 py-2 rounded-full shadow-sm">
-                  <Clock size={18} className="text-teal" />
-                  <span className="text-sm tracking-wide">{destination.duration}</span>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="container-max px-4 sm:px-6 lg:px-8 -mt-20 md:-mt-28 relative z-20">
-        <div className="flex flex-col lg:flex-row gap-8 lg:gap-12 items-start">
-          {/* Main Content */}
-          <div className="w-full lg:w-2/3">
-            <div className="bg-white rounded-[32px] p-8 sm:p-12 shadow-[0_-8px_40px_rgba(0,0,0,0.08)] border border-white space-y-10 relative overflow-hidden">
-              <div className="absolute top-0 right-0 w-[300px] h-[300px] blob text-sand/30 rounded-full -translate-y-1/2 translate-x-1/3 pointer-events-none" />
-
-              <section className="relative z-10">
-                <h2 className="text-2xl font-heading font-bold text-charcoal mb-4">About {destination.name}</h2>
-                {destination.content ? (
-                  <RichContent html={destination.content} />
-                ) : (
-                  <div className="text-charcoal/70 whitespace-pre-line leading-relaxed text-lg">
-                    {destination.description || 'Experience a peaceful devotional journey with our comfortable travel services.'}
-                  </div>
-                )}
-              </section>
-            </div>
-          </div>
-
-          {/* Sticky sidebar: starting price + enquiry form only */}
-          <aside className="w-full self-start lg:sticky lg:top-28 lg:w-1/3">
-            <div className="overflow-hidden rounded-[28px] border border-ocean/8 bg-white shadow-float">
-              {destination.price && (
-                <div className="border-b border-ocean/8 bg-sand/60 px-6 py-5">
-                  <p className="text-[0.68rem] font-bold uppercase tracking-[0.2em] text-charcoal/50">Starting from</p>
-                  <p className="font-heading text-[2.2rem] leading-none text-ocean">{destination.price}</p>
-                </div>
-              )}
-              <div className="p-5 sm:p-6">
-                <h3 className="mb-4 font-heading text-[1.3rem] text-ocean">Enquire about {destination.name}</h3>
-                <EnquiryForm context={destination.name} />
+        <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_370px]">
+          <article className="min-w-0">
+            <div className="grid items-start gap-6 md:grid-cols-[minmax(0,360px)_minmax(0,1fr)]">
+              <div className="mx-auto w-full max-w-[420px] overflow-hidden rounded-[24px] bg-sand md:max-w-none">
+                <img src={mainImageUrl} alt={destination.name} fetchPriority="high" className="aspect-[4/5] w-full object-cover" />
               </div>
+              <div className="min-w-0">
+                <h1 className="text-balance font-heading font-black text-charcoal">{destination.name}</h1>
+                <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium text-charcoal/75">
+                  {where && <li className="flex items-center gap-1.5"><MapPin size={16} className="text-coral" aria-hidden />{where}</li>}
+                  {destination.duration && <li className="flex items-center gap-1.5"><Clock size={16} className="text-teal" aria-hidden />{destination.duration}</li>}
+                </ul>
+                {destination.price && (
+                  <p className="mt-4 text-sm text-charcoal/65">Starting from <span className="font-heading text-[1.5rem] text-ocean">{destination.price}</span></p>
+                )}
+                {destination.description && <p className="mt-4 whitespace-pre-line text-pretty leading-relaxed text-charcoal/75">{destination.description}</p>}
+              </div>
+            </div>
+
+            {destination.content && (
+              <section className="mt-8 rounded-[24px] border border-ocean/8 bg-white p-6 sm:p-8">
+                <h2 className="mb-4 font-heading text-charcoal">About {destination.name}</h2>
+                <RichContent html={destination.content} />
+              </section>
+            )}
+          </article>
+
+          <aside className="self-start lg:sticky lg:top-28">
+            <div className="overflow-hidden rounded-[24px] border border-ocean/8 bg-white p-5 shadow-float sm:p-6">
+              <h3 className="mb-4 font-heading text-ocean">Enquire about this trip</h3>
+              <EnquiryForm context={destination.name} />
             </div>
           </aside>
         </div>
 
         {/* Similar Devotionals */}
         {displayDestinations.length > 0 && (
-          <div className="mt-16 pt-16 border-t border-charcoal/10">
+          <div className="mt-12 border-t border-charcoal/10 pt-10">
             <h2 className="font-heading text-3xl font-black text-charcoal mb-8 tracking-tight">Other Devotional Places</h2>
             <ScrollCarousel gap="gap-4">
               {displayDestinations.map((dest) => (

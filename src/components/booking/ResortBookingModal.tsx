@@ -1,4 +1,5 @@
 'use client'
+import { hello } from '@/lib/whatsapp'
 import { useEffect, useState } from 'react'
 import { Snowflake, Sun } from 'lucide-react'
 import { submitResortBooking } from '@/app/actions/booking'
@@ -94,7 +95,8 @@ export default function ResortBookingModal({ data, onClose }: { data: any; onClo
       return
     }
 
-    const text = `New Resort Booking Request
+    const text = `${hello}
+New Resort Booking Request
 Resort: ${booking.resort_name}
 Room Type: ${booking.room_type}
 Name: ${booking.full_name}

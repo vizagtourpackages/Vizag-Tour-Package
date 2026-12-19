@@ -24,7 +24,7 @@ export default function DestinationCard({ destination, basePath }: DestinationCa
 
   return (
     <Link href={href} className="group flex h-full flex-col">
-      <div className={`relative overflow-hidden rounded-[26px] bg-sand ${basePath === "/devotional" ? "aspect-[5/4]" : "aspect-[4/3]"}`}>
+      <div className={`relative overflow-hidden rounded-[26px] bg-sand ${basePath === "/devotional" ? "aspect-square" : "aspect-[4/3]"}`}>
         {destination.imageUrl ? (
           <img
             src={destination.imageUrl}

@@ -37,13 +37,13 @@ export default function ResortGallery({ images, name }: { images: string[]; name
 
   return (
     <>
-      <div className="grid gap-3 lg:grid-cols-[1fr_120px]">
+      <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_230px]">
         {/* main image */}
         <button
           type="button"
           onClick={() => setOpen(true)}
           aria-label="Open photo viewer"
-          className="group relative aspect-[4/3] w-full overflow-hidden rounded-[28px] bg-sand sm:aspect-[16/9] sm:rounded-[36px] lg:max-h-[540px]"
+          className="group relative aspect-[4/3] w-full overflow-hidden rounded-[28px] bg-sand sm:aspect-[16/9] sm:rounded-[36px] lg:aspect-auto lg:h-[460px]"
         >
           <AnimatePresence mode="wait">
             <motion.img
@@ -65,7 +65,7 @@ export default function ResortGallery({ images, name }: { images: string[]; name
 
         {/* thumbnails: row on mobile, column on desktop */}
         {list.length > 1 && (
-          <div className="no-scrollbar flex gap-2.5 overflow-x-auto lg:max-h-[540px] lg:flex-col lg:overflow-y-auto lg:overflow-x-hidden">
+          <div className="no-scrollbar flex gap-2.5 overflow-x-auto lg:max-h-[460px] lg:flex-col lg:overflow-y-auto lg:overflow-x-hidden">
             {list.map((src, k) => (
               <button
                 key={src + k}
@@ -73,7 +73,7 @@ export default function ResortGallery({ images, name }: { images: string[]; name
                 onClick={() => setI(k)}
                 aria-label={`Show photo ${k + 1}`}
                 aria-current={k === i}
-                className={`relative h-[72px] w-[96px] shrink-0 overflow-hidden rounded-2xl border-2 transition-[border-color,opacity,transform] duration-150 active:scale-95 lg:h-[84px] lg:w-full ${
+                className={`relative h-[86px] w-[116px] shrink-0 overflow-hidden rounded-2xl border-2 transition-[border-color,opacity,transform] duration-150 active:scale-95 lg:h-[146px] lg:w-full ${
                   k === i ? 'border-coral' : 'border-transparent opacity-70 hover:opacity-100'
                 }`}
               >

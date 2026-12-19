@@ -152,9 +152,6 @@ export default async function ResortDetailPage({ params }: { params: Promise<{ s
         </Link>
 
         <header className="mb-6">
-          <span className="mb-3 inline-block rounded-full bg-sunset px-3.5 py-1.5 text-[0.7rem] font-bold uppercase tracking-wider text-white">
-            {hotel.category || hotel.type || "Resort"}
-          </span>
           <h1 className="font-heading text-[clamp(2rem,5vw,3.6rem)] leading-[1.05] text-ocean">{hotel.name}</h1>
           {hotel.tagline && <p className="mt-2 text-[1.05rem] text-charcoal/65">{hotel.tagline}</p>}
           <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">

@@ -16,6 +16,7 @@ export interface Package {
   originalPrice?: number;
   rating?: number;
   review_count?: number;
+  destination_tags?: string[] | null;
 }
 
 export const trendingPackages: Package[] = [

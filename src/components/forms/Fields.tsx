@@ -1,5 +1,6 @@
 "use client";
 
+import DateInput from "./DateInput";
 import { useId } from "react";
 import { Check, Loader2, Minus, Plus } from "lucide-react";
 import { useSite } from "@/components/SiteProvider";
@@ -56,7 +57,21 @@ export function TextInput({
 }: { label: string; hint?: string; error?: string } & React.InputHTMLAttributes<HTMLInputElement>) {
   return (
     <Field label={label} required={required} hint={hint} error={error} className={className}>
-      {(id) => <input id={id} required={required} className={controlClass} {...props} />}
+      {(id) =>
+        props.type === "date" ? (
+          <DateInput
+            id={id}
+            required={required}
+            readOnly={props.readOnly}
+            min={props.min as string | undefined}
+            value={String(props.value ?? "")}
+            onChange={(v) => props.onChange?.({ target: { value: v } } as React.ChangeEvent<HTMLInputElement>)}
+            className={controlClass}
+          />
+        ) : (
+          <input id={id} required={required} className={controlClass} {...props} />
+        )
+      }
     </Field>
   );
 }

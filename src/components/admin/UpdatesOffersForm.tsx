@@ -79,7 +79,7 @@ export default function UpdatesOffersForm({ initialData, id }: { initialData?: a
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Page address (slug)</label>
                 <input type="text" name="slug" defaultValue={initialData?.slug} placeholder="e.g. araku-road-update" className="w-full p-2.5 border rounded-lg" />
-                <p className="text-xs text-gray-500 mt-1">Leave empty to make it from the title. The article opens at /news/your-slug.</p>
+                <p className="text-xs text-gray-500 mt-1">Leave empty to make it from the title. News always opens its own page at /news/your-slug.</p>
               </div>
             ) : (
               <p className="md:col-span-2 rounded-lg bg-gray-50 p-3 text-sm text-gray-600">Offers have no link address: the button opens WhatsApp with the offer title already written.</p>

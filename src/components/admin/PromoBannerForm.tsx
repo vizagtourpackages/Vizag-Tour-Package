@@ -1,5 +1,6 @@
 'use client'
 
+import DateTimeInput from './DateTimeInput'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import ImageUpload from './ImageUpload'
@@ -57,8 +58,8 @@ export default function PromoBannerForm({ id, initialData, initialImages = [] }:
   }
 
   // format date for datetime-local input
-  const formattedDate = initialData?.offer_end_datetime 
-    ? new Date(initialData.offer_end_datetime).toISOString().slice(0, 16) 
+  const formattedDate = initialData?.offer_end_datetime
+    ? new Date(initialData.offer_end_datetime).toISOString().slice(0, 16)
     : ''
 
   return (
@@ -75,7 +76,7 @@ export default function PromoBannerForm({ id, initialData, initialImages = [] }:
               placeholder="e.g. 🔥 FLAT 20% OFF"
             />
           </div>
-          
+
           <div className="space-y-2">
             <label className="text-sm font-semibold text-gray-700">Headline</label>
             <input
@@ -121,15 +122,10 @@ export default function PromoBannerForm({ id, initialData, initialImages = [] }:
 
           <div className="space-y-2">
             <label className="text-sm font-semibold text-gray-700">Offer End Date/Time (Optional)</label>
-            <input
-              type="datetime-local"
-              name="offer_end_datetime"
-              defaultValue={formattedDate}
-              className="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal focus:bg-white transition-all"
-            />
+            <DateTimeInput name="offer_end_datetime" defaultValue={formattedDate} />
             <p className="text-xs text-gray-500">Leave blank to hide the countdown timer.</p>
           </div>
-          
+
           <div className="space-y-2 flex items-center md:col-span-2 mt-4">
             <label className="flex items-center gap-3 cursor-pointer">
               <input
@@ -149,7 +145,7 @@ export default function PromoBannerForm({ id, initialData, initialImages = [] }:
         <div>
           <h2 className="text-lg font-bold mb-1">Background Images</h2>
           <p className="text-sm text-gray-500 mb-4">Upload one or more images. If multiple, they will auto-rotate every 2 seconds.</p>
-          
+
           <div className="space-y-4">
             {images.map((url, index) => (
               <div key={index} className="flex items-center gap-4 bg-gray-50 p-2 rounded-lg border border-gray-200">
@@ -165,11 +161,11 @@ export default function PromoBannerForm({ id, initialData, initialImages = [] }:
                 </button>
               </div>
             ))}
-            
+
             <div className="pt-4 border-t border-gray-100">
               <h3 className="text-sm font-medium mb-2">Add New Image</h3>
               <div className="w-64">
-                <ImageUpload 
+                <ImageUpload
                   bucket="vizag-tour-images"
                   folder="promo-banners"
                   onUpload={addImage}

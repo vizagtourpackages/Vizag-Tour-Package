@@ -27,8 +27,9 @@ export default function ListSorter({ table, items, noun = 'item' }: { table: str
   })
 
   return (
-    <section aria-labelledby="sorter-h2" className="mb-6 rounded-xl border border-gray-200 bg-white p-5">
-      <h3 id="sorter-h2" className="font-bold text-gray-900">Order</h3>
+    <details className="mb-6 rounded-xl border border-gray-200 bg-white">
+      <summary className="cursor-pointer px-5 py-3 font-bold text-gray-900">Change order</summary>
+      <div className="px-5 pb-5">
       <p className="mb-3 text-sm text-gray-500">{`Drag a ${noun} up or down, then save. The same order is used on the website.`}</p>
       <ol className="space-y-1.5">
         {list.map((p, i) => (
@@ -57,6 +58,7 @@ export default function ListSorter({ table, items, noun = 'item' }: { table: str
           {msg ? <span className="inline-flex items-center gap-1">{msg.ok && <Check size={16} aria-hidden />}{msg.text}</span> : dirty ? <span className="text-gray-500">Unsaved order</span> : null}
         </p>
       </div>
-    </section>
+      </div>
+    </details>
   )
 }

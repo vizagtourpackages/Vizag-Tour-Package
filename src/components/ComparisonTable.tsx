@@ -1,8 +1,6 @@
 import { Check, X } from "lucide-react";
 import SectionHeading from "./SectionHeading";
 import { Reveal } from "./Motion";
-import { waMessages, waUrl } from "@/lib/whatsapp";
-import { getSiteSettings } from "@/lib/settings";
 
 const comparisonData = [
   { feature: "Driver cancellations", us: "0% — your ride is guaranteed", others: "High cancellation risk" },
@@ -19,8 +17,7 @@ const proof = [
   { big: "24/7", label: "human helpline" },
 ];
 
-export default async function ComparisonTable() {
-  const { contact } = await getSiteSettings();
+export default function ComparisonTable() {
   return (
     <section className="section-padding bg-warm-white">
       <div className="container-max">
@@ -39,7 +36,7 @@ export default async function ComparisonTable() {
 
               <div className="relative">
                 <p className="kicker !text-amber mb-5">Our promise</p>
-                <h3 className="font-heading text-[clamp(1.9rem,3.4vw,2.7rem)] leading-[1.1]">
+                <h3 className="display-title font-heading text-[clamp(1.5rem,2.8vw,2.2rem)] leading-[1.1]">
                   Fixed fares. Verified drivers. <span className="text-sunset">Zero surprises.</span>
                 </h3>
                 <p className="mt-5 max-w-sm text-[0.98rem] leading-relaxed text-white/70">
@@ -56,9 +53,6 @@ export default async function ComparisonTable() {
                     </div>
                   ))}
                 </div>
-                <a href={waUrl(waMessages.fixedPrices, contact.whatsapp)} target="_blank" rel="noopener noreferrer" className="btn-coral mt-8 w-full sm:w-auto">
-                  Book with confidence
-                </a>
               </div>
             </div>
           </Reveal>

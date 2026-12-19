@@ -35,7 +35,7 @@ export default function FareTable({ rows, vehicles }: { rows: FareRow[]; vehicle
         Choose your vehicle to see its fare for each journey.
       </p>
 
-      <fieldset className="mt-8">
+      <fieldset className="mt-8 min-w-0">
         <legend className="mb-2.5 text-sm font-bold text-ocean">Vehicle</legend>
         <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [touch-action:pan-x] sm:mx-0 sm:flex-wrap sm:px-0">
           {priced.map((v) => {

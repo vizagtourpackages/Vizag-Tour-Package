@@ -527,3 +527,18 @@ input[type="date"]::-webkit-date-and-time-value { text-align: left; min-height: 
 .rich-content iframe { width: 100%; aspect-ratio: 16 / 9; height: auto; border: 0; border-radius: 1rem; }
 .rich-content p[style*="text-align"], .rich-content h1[style*="text-align"], .rich-content h2[style*="text-align"], .rich-content h3[style*="text-align"] { display: block; }
 .ProseMirror .selectedCell { background: rgba(20, 166, 115, .18); }
+
+/* ---------- Uniform headings on public pages ----------
+   Page title, section title and card title each have one size, on phones and desktop.
+   Rich-text articles, the home hero and large statements keep their own. */
+.site-theme main h1:not(.hero-title, .rich-content *) { font-size: clamp(1.45rem, 4.4vw, 2.4rem); line-height: 1.16; }
+.site-theme main h2:not(.rich-content *) { font-size: clamp(1.25rem, 3.4vw, 1.9rem); line-height: 1.2; }
+.site-theme main h3:not(.rich-content *, .display-title) { font-size: 1.05rem; line-height: 1.3; }
+.site-theme main h4:not(.rich-content *) { font-size: 0.98rem; line-height: 1.35; }
+@media (min-width: 768px) {
+  .site-theme main h3:not(.rich-content *, .display-title) { font-size: 1.15rem; }
+}
+
+/* page entrance: movement only, never hides content */
+@keyframes page-enter { from { transform: translateY(6px); } to { transform: none; } }
+.page-enter { animation: page-enter .22s var(--ease-out); }

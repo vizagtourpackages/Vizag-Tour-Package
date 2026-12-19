@@ -1,5 +1,6 @@
 "use client";
 
+import { hello } from '@/lib/whatsapp'
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { MessageCircle, X } from "lucide-react";
@@ -45,7 +46,8 @@ export function EnquiryForm({ context, compact = false }: { context: string; com
       return;
     }
 
-    const text = `Hi! I'd like to enquire about ${context}.
+    const text = `${hello}
+I'd like to enquire about ${context}.
 Name: ${name.trim()}
 Mobile: +91 ${phone}
 Travel date: ${formatDate(date)}

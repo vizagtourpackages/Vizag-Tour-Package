@@ -60,6 +60,7 @@ export function ContactPanel({ initial }: { initial: Record<string, string> }) {
         <div><label className={label}>Landline</label><input className={input} value={v.contact_landline} onChange={set('contact_landline')} /></div>
       </div>
       <div><label className={label}>Address</label><textarea rows={2} className={input} value={v.contact_address} onChange={set('contact_address')} /></div>
+      <div><label className={label}>Footer description</label><textarea rows={3} className={input} value={v.footer_description} onChange={set('footer_description')} /><p className="text-xs text-gray-500 mt-1">The short text under the logo at the bottom of every page.</p></div>
       <SaveBar pending={pending} saved={saved} error={error} />
     </form>
   )
@@ -99,7 +100,7 @@ export function HeroPanel({ initial, packages }: { initial: Record<string, strin
     <form onSubmit={e => { e.preventDefault(); run(v) }} className={card + ' space-y-6'}>
       <div>
         <h2 className="text-xl font-bold text-gray-900">Home hero</h2>
-        <p className="text-sm text-gray-500 mt-1">The large arch image shows a package with its description. The two smaller images can point anywhere you like.</p>
+        <p className="text-sm text-gray-500 mt-1">The large arch image shows a package with its description. Set it to “Automatic” to upload your own image instead (Image 1). The two smaller images can point anywhere you like.</p>
       </div>
 
       <div>
@@ -110,7 +111,7 @@ export function HeroPanel({ initial, packages }: { initial: Record<string, strin
         </select>
       </div>
 
-      {(['2', '3'] as const).map(n => (
+      {((v.hero_package_id ? ['2', '3'] : ['1', '2', '3']) as string[]).map(n => (
         <div key={n} className="rounded-lg border bg-gray-50 p-4">
           <h3 className="font-bold text-gray-800 mb-3">Image {n}</h3>
           <div className="grid gap-4 md:grid-cols-[220px_1fr]">

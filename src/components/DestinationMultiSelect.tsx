@@ -35,16 +35,16 @@ export default function DestinationMultiSelect({
   }, [open]);
 
   const toggle = (o: string) => onChange(value.includes(o) ? value.filter((v) => v !== o) : [...value, o]);
-  const summary = value.length === 0 ? "Choose places" : value.length <= 2 ? value.join(", ") : `${value[0]} +${value.length - 1} more`;
+  const summary = value.length === 0 ? "Choose package" : value.length <= 2 ? value.join(", ") : `${value[0]} +${value.length - 1} more`;
 
   return (
-    <div ref={ref} className="relative">
+    <div ref={ref} className="relative h-full">
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="listbox"
         aria-expanded={open}
-        className="flex w-full items-center gap-3 rounded-2xl bg-sand/60 px-4 py-3 text-left transition-colors hover:bg-sand focus-visible:bg-sand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral/50"
+        className="flex h-full w-full items-center gap-3 rounded-2xl bg-sand/60 px-4 py-3 text-left transition-colors hover:bg-sand focus-visible:bg-sand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral/50"
       >
         <MapPin size={18} className="shrink-0 text-coral" />
         <span className="min-w-0 flex-1">

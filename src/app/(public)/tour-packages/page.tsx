@@ -32,6 +32,7 @@ export default async function TourPackagesPage() {
       people: pkg.people,
       badge: pkg.badge,
       highlights: pkg.highlights || [],
+      destination_tags: pkg.destination_tags || [],
       includes: pkg.includes || [],
       excludes: pkg.excludes || [],
       category: pkg.category || pkg.type || '',

@@ -1,6 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
-import { updateCustomEnquiryStatus } from '@/app/actions/booking'
-import StatusActions from '@/components/admin/StatusActions'
+import { AddBooking, RowControls } from '@/components/admin/BookingControls'
 import StatusBadge from '@/components/admin/StatusBadge'
 import { formatDate } from '@/lib/format'
 
@@ -16,6 +15,8 @@ export default async function CustomEnquiriesPage() {
     .order('created_at', { ascending: false })
 
   return (
+    <>
+    <div className="mb-4 flex justify-end"><AddBooking table="custom_enquiries" /></div>
     <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse">
@@ -67,11 +68,7 @@ export default async function CustomEnquiriesPage() {
                   <StatusBadge status={enq.status} />
                 </td>
                 <td className="p-4">
-                  <StatusActions
-                    id={enq.id}
-                    status={enq.status}
-                    updateAction={updateCustomEnquiryStatus}
-                  />
+                  <RowControls table="custom_enquiries" row={enq} />
                 </td>
               </tr>
             ))}
@@ -86,5 +83,6 @@ export default async function CustomEnquiriesPage() {
         </table>
       </div>
     </div>
+    </>
   )
 }

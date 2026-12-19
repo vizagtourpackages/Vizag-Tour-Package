@@ -1,7 +1,7 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import { BedDouble, Car, Check, ChevronRight, Snowflake, Sparkles } from 'lucide-react'
+import { BedDouble, ChevronRight, Snowflake, Sparkles } from 'lucide-react'
 import { useBooking } from './BookingContext'
 import type { StayLeg, StayOption } from './StayPicker'
 import { areaLabel } from '@/lib/areas'
@@ -36,15 +36,6 @@ export default function StayOptions({ pkg, options, legs = [] }: { pkg: any; opt
             ))}
           </p>
         )}
-      </div>
-      {/* the private cab is part of every package */}
-      <div className="mx-4 mt-4 sm:mx-6 sm:mt-6 flex items-center gap-4 rounded-2xl border-2 border-teal/50 bg-teal/5 p-4">
-        <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-white text-ocean shadow-sm"><Car size={24} aria-hidden /></span>
-        <div className="min-w-0 flex-1">
-          <p className="font-heading text-lg font-bold leading-tight text-charcoal">Private cab: Sedan / Hatchback</p>
-          <p className="text-xs text-charcoal/65 mt-0.5">Included by default. Choose a larger vehicle when you book.</p>
-        </div>
-        <span className="grid size-7 shrink-0 place-items-center rounded-full bg-teal text-white" role="img" aria-label="Included"><Check size={16} strokeWidth={3} aria-hidden /></span>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 p-4 sm:p-6">
         {options.map((o, i) => {

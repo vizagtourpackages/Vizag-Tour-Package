@@ -1,4 +1,5 @@
 'use client'
+import { hello } from '@/lib/whatsapp'
 import { useEffect, useState } from 'react'
 import { submitPackageBooking } from '@/app/actions/booking'
 import { createClient } from '@/lib/supabase/client'
@@ -19,6 +20,10 @@ export default function PackageBookingModal({ data, onClose }: { data: any; onCl
   const ratePlans: any[] = (data?.rate_plans || []).filter((p: any) => p?.title && Number(p.price) > 0)
   const hasRatePlans = !hasStay && !isCustom && ratePlans.length > 0
   const isOneDay = data?.duration?.toLowerCase().includes('1 day') || data?.duration === '1D'
+
+  // nights come from the stay plan, otherwise from a duration such as "3D/2N" or "2 Nights"
+  const nights = stayLegs.reduce((n, l) => n + l.nights, 0) || Number((data?.duration || '').match(/(\d+)\s*n/i)?.[1] || 0)
+  const dayTrip = !isCustom && !hasStay && nights === 0
 
   const [form, setForm] = useState({
     fullName: '',
@@ -129,7 +134,7 @@ export default function PackageBookingModal({ data, onClose }: { data: any; onCl
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!form.accommodation && (hasStay || hasRatePlans)) {
+    if (!dayTrip && !form.accommodation && (hasStay || hasRatePlans)) {
       setError('Please choose your stay before sending the request.')
       return
     }
@@ -143,11 +148,11 @@ export default function PackageBookingModal({ data, onClose }: { data: any; onCl
       whatsapp_number: form.whatsapp,
       email: form.email,
       start_date: form.startDate,
-      end_date: form.endDate || form.startDate,
+      end_date: dayTrip ? form.startDate : form.endDate || form.startDate,
       vehicle_preference: form.vehicle,
-      accommodation_type: form.accommodation,
+      accommodation_type: dayTrip ? 'Not Required' : form.accommodation,
       guests: form.guests,
-      rooms: form.rooms,
+      rooms: dayTrip ? 0 : form.rooms,
       special_requests: form.notes,
       pickup_location: data?.pickup_location || '',
       drop_location: data?.drop_location || '',
@@ -160,14 +165,14 @@ export default function PackageBookingModal({ data, onClose }: { data: any; onCl
       return
     }
 
-    const text = `New Booking Request
+    const text = `${hello}
+New Booking Request
 Package: ${booking.package_name}
 Name: ${booking.full_name}
 Contact: +91 ${booking.contact_number}${booking.whatsapp_number ? ` (WA: +91 ${booking.whatsapp_number})` : ''}
-Dates: ${formatDate(booking.start_date)} to ${formatDate(booking.end_date)}
-Guests: ${booking.guests} | Rooms: ${booking.rooms}
-Vehicle: ${booking.vehicle_preference}
-Accommodation: ${booking.accommodation_type}${booking.pickup_location ? `\nPickup: ${booking.pickup_location}` : ''}${booking.drop_location ? `\nDrop: ${booking.drop_location}` : ''}
+${dayTrip ? `Date: ${formatDate(booking.start_date)}` : `Dates: ${formatDate(booking.start_date)} to ${formatDate(booking.end_date)}`}
+Guests: ${booking.guests}${dayTrip ? '' : ` | Rooms: ${booking.rooms}`}
+Vehicle: ${booking.vehicle_preference}${dayTrip ? '' : `\nAccommodation: ${booking.accommodation_type}`}${booking.pickup_location ? `\nPickup: ${booking.pickup_location}` : ''}${booking.drop_location ? `\nDrop: ${booking.drop_location}` : ''}
 Special Requests: ${booking.special_requests || 'None'}${showNote ? `\nNote: ${PRICE_NOTE}` : ''}`
 
     setDone(text)
@@ -313,24 +318,26 @@ Special Requests: ${booking.special_requests || 'None'}${showNote ? `\nNote: ${P
 
         <TextInput label="Email" hint="optional" type="email" inputMode="email" autoComplete="email" value={form.email} onChange={(e) => set({ email: e.target.value })} placeholder="you@example.com" />
 
-        <div className="grid grid-cols-2 gap-3">
-          <TextInput label="Start date" required type="date" min={today} value={form.startDate} onChange={(e) => set({ startDate: e.target.value })} />
-          <TextInput
-            label="End date"
-            required={isCustom}
-            type="date"
-            min={form.startDate || today}
-            value={form.endDate}
-            readOnly={!isCustom}
-            onChange={(e) => set({ endDate: e.target.value })}
-          />
+        <div className={dayTrip ? '' : 'grid grid-cols-2 gap-3'}>
+          <TextInput label={dayTrip ? 'Travel date' : 'Start date'} required type="date" min={today} value={form.startDate} onChange={(e) => set({ startDate: e.target.value })} />
+          {!dayTrip && (
+            <TextInput
+              label="End date"
+              required={isCustom}
+              type="date"
+              min={form.startDate || today}
+              value={form.endDate}
+              readOnly={!isCustom}
+              onChange={(e) => set({ endDate: e.target.value })}
+            />
+          )}
         </div>
 
         <div className="grid grid-cols-2 gap-3">
           <Stepper label="Guests" required={!isCustom} min={isCustom ? 0 : 1} value={form.guests} onChange={(n) => set({ guests: n })} />
-          <Stepper label="Rooms" required={!isCustom} min={isCustom ? 0 : 1} value={form.rooms} onChange={(n) => set({ rooms: n })} />
+          {!dayTrip && <Stepper label="Rooms" required={!isCustom} min={isCustom ? 0 : 1} value={form.rooms} onChange={(n) => set({ rooms: n })} />}
         </div>
-        <PriceNote show={showNote} />
+        <PriceNote show={!dayTrip && showNote} />
 
         <SelectInput label="Vehicle" required value={form.vehicle} onChange={(e) => set({ vehicle: e.target.value })}>
           {vehicles.length > 0 ? (
@@ -340,7 +347,7 @@ Special Requests: ${booking.special_requests || 'None'}${showNote ? `\nNote: ${P
           )}
         </SelectInput>
 
-        {hasStay || hasRatePlans ? (
+        {!dayTrip && (hasStay || hasRatePlans ? (
           <Field label="Your stay" required>
             {(id) =>
               hasStay && stayPicks.length > 0 ? (
@@ -388,7 +395,7 @@ Special Requests: ${booking.special_requests || 'None'}${showNote ? `\nNote: ${P
             <option value="Premium AC">Premium AC</option>
             {isCustom && <option value="Not Required">Not required</option>}
           </SelectInput>
-        )}
+        ))}
 
         <TextArea label="Special requests" hint="optional" value={form.notes} onChange={(e) => set({ notes: e.target.value })} placeholder="Anything specific — dietary needs, pickup time, celebrations…" />
 

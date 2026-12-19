@@ -1,16 +1,4 @@
-"use client";
-
-import { motion } from "framer-motion";
-
-/** Re-mounts on every navigation. Kept short (seen constantly): opacity + 6px rise, strong ease-out. */
+/** Re-mounts on every navigation. A short slide only, so content is readable before any script runs. */
 export default function PublicTemplate({ children }: { children: React.ReactNode }) {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 6 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
-    >
-      {children}
-    </motion.div>
-  );
+  return <div className="page-enter">{children}</div>;
 }

@@ -69,7 +69,7 @@ export default function PackageTable({ packages }: { packages: Pkg[] }) {
             {places.map((a) => <option key={a.id} value={a.id}>{a.label}</option>)}
           </select>
         </div>
-        <fieldset>
+        <fieldset className="min-w-0">
           <legend className="mb-1.5 text-sm font-bold text-ocean">Nights</legend>
           <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0 [touch-action:pan-x]">
             <button type="button" aria-pressed={nights === ""} onClick={() => setNights("")} className={chip(nights === "")}>All</button>

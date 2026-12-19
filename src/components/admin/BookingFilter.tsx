@@ -12,6 +12,7 @@ export default function BookingFilter() {
     { value: 'all', label: 'All Bookings' },
     { value: 'pending', label: 'Pending' },
     { value: 'confirmed', label: 'Confirmed' },
+    { value: 'completed', label: 'Completed' },
     { value: 'cancelled', label: 'Cancelled' },
   ];
 
